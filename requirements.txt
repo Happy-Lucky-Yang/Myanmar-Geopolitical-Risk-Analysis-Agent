@@ -58,6 +58,11 @@ tzdata==2025.2
 
 # ---------- 空间统计与部署 ----------
 scipy==1.14.1
+# 空间自相关格网化（老师意见：格网样本40+）：PySAL 权威实现 + 手写交叉验证
+# 注意：esda/libpysal 会拉入 geopandas；geopandas 必须钉 0.14.4（1.x 要求 numpy>=2，与本项目 numpy 1.26.4 冲突）
+esda==2.5.1
+libpysal==4.9.2
+geopandas==0.14.4
 matplotlib==3.9.2
 rasterio==1.4.3
 gunicorn==23.0.0; sys_platform != 'win32'

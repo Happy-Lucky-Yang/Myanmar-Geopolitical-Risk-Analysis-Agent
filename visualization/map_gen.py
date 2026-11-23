@@ -1265,3 +1265,38 @@ def get_map_generator() -> RiskMapGenerator:
             if _map_instance is None:
                 _map_instance = RiskMapGenerator()
     return _map_instance
+
+
+def render_grid_lisa_map(cells, report) -> str:
+    """格网 LISA 聚类图（50km 等面积格网；HH 热点/LL 冷点/HL/LH/不显著灰）。
+
+    cells: analyzer.grid_spatial.build_grid 输出；report: grid_spatial_report 输出。
+    描述性局部空间关联，不代表因果或实际冲突密度。
+    """
+    m = folium.Map(location=MYANMAR_CENTER, zoom_start=6, tiles=None)
+    _add_basemap(m)
+    colors = {'HH': '#d73027', 'LL': '#4575b4', 'HL': '#fc8d59', 'LH': '#91bfdb', 'gray': '#d9d9d9'}
+    labels = {'HH': 'HH 热点（高-高）', 'LL': 'LL 冷点（低-低）',
+              'HL': 'HL 孤立高值', 'LH': 'LH 低值洼地', 'gray': '不显著'}
+    units = {u['id']: u for u in (report.get('lisa') or {}).get('units', [])}
+    for c in cells:
+        u = units.get(c['id'], {})
+        color = colors.get(u.get('color', 'gray'), '#d9d9d9')
+        tip = (f"{c['id']} · 烈度和 {c.get('value', 0)} · 事件 {c.get('event_count', 0)}"
+               f"<br>{labels.get(u.get('color', 'gray'), '不显著')}"
+               + (f" · p={u['p_value']:.3f}" if u.get('p_value') is not None else ''))
+        folium.GeoJson(
+            c['geometry'].__geo_interface__,
+            style_function=lambda f, col=color: {
+                'fillColor': col, 'color': '#666', 'weight': 0.4, 'fillOpacity': 0.72},
+            tooltip=tip,
+        ).add_to(m)
+    legend = ('<div style="position:fixed;bottom:24px;left:24px;z-index:9999;background:rgba(255,255,255,.92);'
+              'padding:10px 12px;border-radius:6px;font-size:12px;line-height:1.7;border:1px solid #ccc">'
+              '<b>LISA 聚类（p&lt;0.05）</b><br>')
+    for k in ('HH', 'HL', 'LH', 'LL', 'gray'):
+        legend += (f'<span style="display:inline-block;width:12px;height:12px;background:{colors[k]};'
+                   f'margin-right:6px"></span>{labels[k]}<br>')
+    legend += '</div>'
+    m.get_root().html.add_child(folium.Element(legend))
+    return _localize_cdn(m.get_root().render())

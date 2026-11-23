@@ -39,6 +39,7 @@
 <section class="card"><h3>地缘位势（距离加权1/d²）</h3><p class="muted-note">相对战略关联指标，100表示窗口内相对最高，不是发生概率。距离下限可能使战略中心附近值占优。</p><div id="geo-body"></div></section>
 <section class="card"><h3>空间自相关（Moran's I）</h3><p class="muted-note">描述性空间相关，不代表因果关系；样本不足不能解释为不存在聚集。</p><div id="autocorr-body"></div></section>
 <section class="card full"><h3>局部统计与敏感性</h3><div id="spatial-detail"></div></section>
+<section class="card full"><h3>格网空间自相关（50km 格网 · PySAL esda）</h3><p class="muted-note">按老师意见格网化：一个行政单元一个样本太少（n≈13），50km 等面积格网 n≈297（≥40）。格胞值＝胞内报道事件烈度和，0＝无报道事件。全局 Moran's I + Geary's C，局部 LISA；PySAL esda 与手写公式交叉验证。描述性，不代表因果。</p><div id="grid-spatial-body"></div><iframe id="grid-lisa-map" title="格网 LISA 聚类图" style="width:100%;height:520px;border:1px solid #ccc;border-radius:8px;margin-top:12px" loading="lazy"></iframe></section>
 {% elif view == 'multimodal' %}
 <section class="card full"><h3>多源对照（完整月配对）</h3><p class="muted-note">不同量纲分面显示；年度代理不复制为月度，至少12个独立配对月观测才计算相关。</p><div id="multimodal-chart"></div><div id="correlation-body"></div></section>
 {% elif view == 'history' %}

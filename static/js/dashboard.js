@@ -27,7 +27,7 @@ async function loadAll() {
     ++alertSequence; ++networkSequence; ++diagnosticSequence; ++multimodalSequence;
     setViewReport(null);
     if (mmChart) mmChart.clear();
-    var ids = ['overview-body', 'focus-events', 'alert-panel', 'geo-body', 'autocorr-body', 'diagnostic-body', 'correlation-body', 'spatial-detail', 'data-coverage', 'daily-records'];
+    var ids = ['overview-body', 'focus-events', 'alert-panel', 'geo-body', 'autocorr-body', 'diagnostic-body', 'correlation-body', 'spatial-detail', 'grid-spatial-body', 'data-coverage', 'daily-records'];
     ids.forEach(id => renderLoading(document.getElementById(id)));
     if (researchView === 'history') { loadHistory(); return; }
     var filters = readViewFilters();
@@ -69,7 +69,7 @@ function loadResearch() {
     if (!dashboardSnapshot || researchSequence === dashboardSequence) return;
     researchSequence = dashboardSequence;
     if (researchView === 'indicators') { loadAlert(); loadDiagnostic(); }
-    if (researchView === 'spatial') loadGeoPotential();
+    if (researchView === 'spatial') { loadGeoPotential(); loadGridSpatial(); }
     if (researchView === 'multimodal') loadMultimodal();
 }
 
@@ -431,6 +431,48 @@ async function loadGeoPotential() {
         geoEl.innerHTML = acEl.innerHTML = errBox(e.message);
         var localEl = document.getElementById('spatial-detail');
         if (localEl) localEl.innerHTML = errBox(e.message);
+    }
+}
+
+/* ================= 格网空间自相关（老师意见：格网化 40+ 样本） ================= */
+async function loadGridSpatial() {
+    var sequence = dashboardSequence;
+    var el = document.getElementById('grid-spatial-body');
+    var frame = document.getElementById('grid-lisa-map');
+    if (!el) return;
+    renderLoading(el);
+    try {
+        var q = dashboardQuery({});
+        var json = await fetchJSON('/api/spatial/grid?' + q);
+        if (sequence !== dashboardSequence) return;
+        hideLoading(el);
+        var d = json.data || {};
+        if (d.status !== 'ok') {
+            el.innerHTML = '<p>' + escapeHtml(d.reason || '样本不足') + '</p>';
+            if (frame) frame.src = 'about:blank';
+            return;
+        }
+        var g = d.global || {}, m = g.moran || {}, c = g.geary || {};
+        var html = '<div style="display:flex;gap:16px;flex-wrap:wrap">';
+        html += '<div class="moran-box"><div class="moran-val">' + escapeHtml(formatNumber(m.I, 4)) + '</div><div class="moran-label">全局 Moran\'s I</div><div class="muted-note">Z=' + escapeHtml(formatNumber(m.Z, 2)) + ' · p=' + escapeHtml(formatNumber(m.p_value, 3)) + '</div></div>';
+        html += '<div class="moran-box"><div class="moran-val">' + escapeHtml(formatNumber(c.C, 4)) + '</div><div class="moran-label">全局 Geary\'s C</div><div class="muted-note">Z=' + escapeHtml(formatNumber(c.Z, 2)) + ' · p=' + escapeHtml(formatNumber(c.p_value, 3)) + '</div></div>';
+        html += '</div>';
+        html += '<p class="muted-note">' + escapeHtml(d.power_note || '') + ' · 格胞 ' + d.n_cells + ' · 零值胞 ' + d.zero_cells + ' · 事件 ' + d.event_count + '</p>';
+        var lisa = d.lisa || {}, cl = lisa.clusters || {};
+        html += '<p>LISA 显著格胞 ' + (lisa.significant_count || 0) + ' 个：HH ' + (cl.HH || 0) + ' / HL ' + (cl.HL || 0) + ' / LH ' + (cl.LH || 0) + ' / LL ' + (cl.LL || 0) + '</p>';
+        var cv = d.cross_validation || {};
+        html += '<p class="muted-note">PySAL esda 与手写公式交叉验证：Moran 差 ' + (cv.moran_esda_vs_hand != null ? cv.moran_esda_vs_hand.toExponential(1) : '-') + '，Geary 差 ' + (cv.geary_esda_vs_hand != null ? cv.geary_esda_vs_hand.toExponential(1) : '-') + '</p>';
+        var pc = d.province_comparison || {};
+        html += '<table style="border-collapse:collapse;width:100%;margin:8px 0"><tr style="border-bottom:1px solid #ccc"><th style="text-align:left;padding:4px">口径</th><th style="padding:4px">样本 n</th><th style="padding:4px">Moran\'s I</th><th style="padding:4px">p</th></tr>';
+        html += '<tr><td style="padding:4px">省级（旧）</td><td style="text-align:center">' + (pc.sample_count || '-') + '</td><td style="text-align:center">' + escapeHtml(formatNumber(pc.moran_i, 4)) + '</td><td style="text-align:center">' + escapeHtml(formatNumber(pc.p_value, 3)) + '</td></tr>';
+        html += '<tr><td style="padding:4px">50km 格网（新）</td><td style="text-align:center">' + d.n_cells + '</td><td style="text-align:center">' + escapeHtml(formatNumber(m.I, 4)) + '</td><td style="text-align:center">' + escapeHtml(formatNumber(m.p_value, 3)) + '</td></tr></table>';
+        html += '<p class="muted-note">' + escapeHtml(d.note || '') + '</p>';
+        el.innerHTML = html;
+        if (frame) frame.src = '/api/spatial/grid/map?' + q;
+    } catch (e) {
+        if (sequence !== dashboardSequence) return;
+        hideLoading(el);
+        el.innerHTML = errBox(e.message);
     }
 }
 

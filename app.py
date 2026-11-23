@@ -1357,6 +1357,64 @@ def region_observations():
                    'filters': dict(request.args), 'revision': get_data_loader().revision()})
 
 
+# ---- 格网空间自相关（老师意见：格网化使样本达 40+；PySAL esda + 手写交叉验证）----
+_GRID_REPORT_CACHE = {}
+_GRID_CACHE_TTL = 600
+
+
+def _grid_report_cached(days, end_date, source, cell_km):
+    import time as _t
+    key = (days, end_date, source, cell_km)
+    hit = _GRID_REPORT_CACHE.get(key)
+    if hit and _t.time() - hit[0] < _GRID_CACHE_TTL:
+        return hit[1]
+    from analyzer.grid_spatial import grid_spatial_report
+    from analyzer.spatial_analysis import aggregate_provinces, morans_i
+    events = _query_events(days)
+    rep = grid_spatial_report(events, days=days, end_date=end_date, source=source, cell_km=cell_km)
+    prov = morans_i(aggregate_provinces(events, days, end_date))
+    rep['province_comparison'] = {'sample_count': prov.get('sample_count'), 'moran_i': prov.get('moran_i'),
+                                  'p_value': prov.get('p_value'), 'status': prov.get('status'),
+                                  'note': '省级样本少、检验功效低；格网为主口径'}
+    _GRID_REPORT_CACHE[key] = (_t.time(), rep)
+    return rep
+
+
+@app.get('/api/spatial/grid')
+def spatial_grid():
+    """格网空间自相关：全局 Moran's I + Geary's C（I/C、期望、Z、p）+ 局部 LISA，附省级对照。"""
+    days = request.args.get('days', 30, type=int)
+    cell_km = request.args.get('cell_km', 50, type=int)
+    if cell_km not in (25, 50, 100):
+        return jsonify(success=False, error='cell_km 须为 25/50/100'), 400
+    try:
+        rep = _grid_report_cached(days, request.args.get('end_date'),
+                                  request.args.get('source') or None, cell_km)
+        return jsonify(success=True, data=rep)
+    except Exception as e:
+        logger.error('/api/spatial/grid 失败: %s', type(e).__name__)
+        return jsonify(success=False, error='格网空间分析暂不可用'), 500
+
+
+@app.get('/api/spatial/grid/map')
+def spatial_grid_map():
+    """格网 LISA 聚类图 HTML（供 iframe 嵌入）。"""
+    days = request.args.get('days', 30, type=int)
+    cell_km = request.args.get('cell_km', 50, type=int)
+    if cell_km not in (25, 50, 100):
+        return 'cell_km 须为 25/50/100', 400
+    try:
+        rep = _grid_report_cached(days, request.args.get('end_date'),
+                                  request.args.get('source') or None, cell_km)
+        from analyzer.grid_spatial import build_grid
+        from visualization.map_gen import render_grid_lisa_map
+        cells, _, _ = build_grid(cell_km)
+        return render_grid_lisa_map(cells, rep)
+    except Exception as e:
+        logger.error('/api/spatial/grid/map 失败: %s', type(e).__name__)
+        return '格网地图暂不可用', 500
+
+
 # ============================================================
 # 文献知识库接口（一期：元数据检索；源表属私密资料，索引本地缓存）
 # ============================================================
