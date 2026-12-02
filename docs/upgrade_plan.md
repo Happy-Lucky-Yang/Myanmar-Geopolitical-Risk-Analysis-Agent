@@ -38,7 +38,14 @@ python scripts/evaluate_acceptance.py --ner-gold data/static/ner_annotations/ner
 
 ## 一、遥感升级包（团队已决议推进）
 
-### 1.1 VIIRS 夜间灯光原始栅格接入 ——【待数据】
+### 1.1 VIIRS 夜间灯光原始栅格接入 ——【实验序列已上线 2026-12-01；转正待 D1–D5 审定】
+
+> **落地情况（2026-12-01）**：79 期 GeoTIFF 已接入实验指标管线 `analyzer/viirs_indicators.py`：
+> 全国+15 省邦月度辐亮度统计（正值有效像元均值，cf_cvg=0 按缺测，负值比例如实报告），
+> 磁盘缓存按源文件指纹幂等；异常月（202001 负值 60.4%/202502 观测偏低/202511 卫星切换）
+> 只标记不修正。接口 `GET /api/viirs/series?region=`，遥感页新增序列图卡片。
+> **未进入 risk-v2 正式评分**；正式通道工具 `scripts/build_viirs_batch.py`（预演已过
+> parse_viirs 契约：76 干净月 × 16 区域 = 1211 行），团队审定 D1–D5 口径后 `--apply` 写入。
 
 **目标**：用真·夜光遥感替换当前 World Bank 电力覆盖率代理指标，
 升级风险评分五维中"夜光变化"维度（权重 0.20）的数据质量。
@@ -113,8 +120,13 @@ L2 县 63 个 / L3 镇区 286 个）；加载器 `data/admin_boundaries.py` 已�
 
 > **状态更新（本轮 v3）**：本节“动态层：GDELT 国家对合作/冲突指数”已实现——中缅/中美/周边/西方/制裁
 > 五项双边指标进入 **risk-v3 九指标**合成，并另建 **8 节点行为体关系网络**（`analyzer/geo_indicators.py`、
-> `analyzer/network_analyzer.py`）。详见 [系统升级方案说明](upgrade_v3.md)。**仍待数据**的是“结构层：贸易依存”
-> （UN Comtrade / 中国海关月度）与“政策层：政策监测查询组”，下文原方案作为这两层的留档。
+> `analyzer/network_analyzer.py`）。详见 [系统升级方案说明](upgrade_v3.md)。
+>
+> **状态更新（2026-12-01）**：结构层与政策层已落地为**双边关系实验面板**（只读不评分）：
+> ① 结构层 `data/static/bilateral_trade.json`（中缅贸易精编：外交部/海关公开数据，带来源与
+> 置信度，待核对项显式声明）；② 政策层新增两个 Google News 政策监测查询组（美缅/中缅，
+> 需代理）；③ `GET /api/bilateral` 三层聚合，indicators 页雷达卡片展示。
+> 下文原方案作为演进留档。
 
 **背景**：指导老师建议纳入中美等大国对缅关系维度。系统当前只监测
 "缅甸国内发生了什么"，未度量"外部大国在缅甸做什么"。
@@ -184,9 +196,18 @@ L2 县 63 个 / L3 镇区 286 个）；加载器 `data/admin_boundaries.py` 已�
 
 | 不可用源 | 替代方案 | 优先级 | 工作量 |
 |----------|----------|--------|--------|
-| Frontier Myanmar | 通过代理修复或替换为 Reuters/AFP 聚合 | 中 | 0.5h |
+| Frontier Myanmar | ~~通过代理修复或替换为 Reuters/AFP 聚合~~ **已实施（2026-12-01）：`frontier_via_gn` Google News site 查询替代，来源逐条可确认，stance=independent** | 中 | 已完成 |
 | Irrawaddy | 已由 Google News 聚合覆盖 | 低 | — |
 | Myanmar Now | 已由 GDELT + Google News 覆盖 | 低 | — |
+
+### 4.4 新闻地名 geocoding 实验图层（2026-12-01 新增，计划外衍生项）
+
+地图稀疏归因实测（GDELT 坐标完整率 99.7%，稀疏主因是 2529 条爬取新闻无结构化坐标不上图）后，
+新增保守 geocoding 管线：`scripts/build_gazetteer.py` 生成 GADM L1/L2 地名库（78 条，中英别名+
+现代拼写，L2 中文译名标 needs_review）；`analyzer/news_geocoder.py` 只消费 NER locations，
+国家级黑名单不落点、多地名歧义不落点、唯一命中才落点；`GET /api/map/news_points` +
+地图页独立实验图层（默认关，紫色区分 GDELT）。实测 30 天窗口 620 条新闻落点 62、
+歧义不落 21、国家级不落 323。语义：“新闻提及地点”不是事件发生地。
 
 ---
 

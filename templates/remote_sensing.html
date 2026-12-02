@@ -106,6 +106,17 @@
             </dl>
         </div>
 
+        <div class="rs-meta" id="rs-series-card" {% if not rs_status.healthy %}hidden{% endif %}>
+            <h3>月度辐亮度序列（实验指标 · 不进入评分）</h3>
+            <p class="rs-note">正值有效像元平均辐亮度（nW/cm²/sr），cf_cvg=0 按缺测处理；异常月只标记不修正（橙色标记点，悬停查看原因）。本序列仅供研究对照，正式接入评分待团队审定口径（区域平均方法/覆盖门槛/负值策略/跨卫星衔接）。</p>
+            <div class="rs-controls" style="margin:12px 0 4px">
+                <label for="rs-series-region">区域</label>
+                <select id="rs-series-region"><option value="MMR" selected>全国</option></select>
+            </div>
+            <div id="rs-series-chart" style="width:100%;height:340px"></div>
+            <p class="rs-note" id="rs-series-note"></p>
+        </div>
+
         <div class="rs-gallery">
             <h2>近期月度影像</h2>
             <div class="rs-gallery-grid" id="rs-gallery">
@@ -115,8 +126,10 @@
     </main>
 
     <script src="{{ url_for('static', filename='js/common.js') }}?v=clarity-1"></script>
+    <script src="{{ url_for('static', filename='vendor/echarts/echarts.min.js') }}"></script>
     <script>
     let rsRequestSeq = 0;
+    let rsSeriesChart = null, rsSeriesSeq = 0;
     const rsHealthy = {{ 'true' if rs_status.healthy else 'false' }};
 
     function setText(id, value) { document.getElementById(id).textContent = value; }
@@ -190,11 +203,73 @@
         }
     }
 
+    async function loadSeriesRegions() {
+        const sel = document.getElementById('rs-series-region');
+        try {
+            const resp = await fetch('/api/regions?days=30');
+            const json = await resp.json();
+            if (!json.success) return;
+            (json.data.regions || []).forEach(r => {
+                if (r.region && r.province) sel.add(new Option(r.province, r.region));
+            });
+        } catch (e) { /* 省邦列表加载失败不阻断全国序列 */ }
+        sel.addEventListener('change', () => loadSeriesChart(sel.value));
+    }
+
+    async function loadSeriesChart(region) {
+        const seq = ++rsSeriesSeq;
+        const el = document.getElementById('rs-series-chart');
+        const note = document.getElementById('rs-series-note');
+        note.textContent = '正在读取序列（首次计算约 90 秒，已缓存则秒回）…';
+        try {
+            const resp = await fetch('/api/viirs/series?region=' + encodeURIComponent(region || 'MMR'));
+            const json = await resp.json();
+            if (seq !== rsSeriesSeq) return;
+            if (!json.success) { note.textContent = '序列不可用：' + (json.error || '未知错误'); return; }
+            const d = json.data;
+            note.textContent = (d.note || '') + ' · 算法版本 ' + (d.algorithm_version || '') + ' · ' + d.months.length + ' 期';
+            const flags = d.flags || {};
+            const markPoints = Object.keys(flags).map(m => ({
+                coord: [m, d.mean_positive[d.months.indexOf(m)]],
+                value: '!', itemStyle: { color: '#e0a040' },
+                tooltip: { formatter: m + '：' + flags[m].join('；') }
+            }));
+            if (!rsSeriesChart) rsSeriesChart = echarts.init(el);
+            rsSeriesChart.setOption({
+                tooltip: { trigger: 'axis', formatter: function (ps) {
+                    let s = ps[0].axisValue;
+                    ps.forEach(p => { s += '<br>' + p.marker + p.seriesName + '：' + (p.value == null ? '缺测' : p.value); });
+                    if (flags[s]) s += '<br><b>标记：</b>' + flags[s].join('；');
+                    return s;
+                } },
+                legend: { data: ['平均辐亮度', '有效观测占比 %'], textStyle: { fontSize: 11 } },
+                grid: { left: 56, right: 56, top: 36, bottom: 28 },
+                xAxis: { type: 'category', data: d.months, axisLabel: { fontSize: 10 } },
+                yAxis: [
+                    { type: 'value', name: 'nW/cm²/sr', scale: true, nameTextStyle: { fontSize: 10 } },
+                    { type: 'value', name: '%', max: 100, nameTextStyle: { fontSize: 10 }, splitLine: { show: false } }
+                ],
+                series: [
+                    { name: '平均辐亮度', type: 'line', data: d.mean_positive, showSymbol: false,
+                      connectNulls: false, lineStyle: { width: 2 }, markPoint: { symbol: 'pin', symbolSize: 26, label: { show: false }, data: markPoints } },
+                    { name: '有效观测占比 %', type: 'line', yAxisIndex: 1,
+                      data: (d.valid_ratio || []).map(v => v == null ? null : Math.round(v * 1000) / 10),
+                      showSymbol: false, connectNulls: false, lineStyle: { width: 1, type: 'dashed', opacity: 0.55 } }
+                ]
+            }, true);
+        } catch (e) {
+            if (seq !== rsSeriesSeq) return;
+            note.textContent = '序列请求失败：' + e.message;
+        }
+    }
+
     // 页面加载时自动渲染最新月份，主图先出、再加载画廊（服务端串行出图）
     document.addEventListener('DOMContentLoaded', async () => {
         if (!rsHealthy) return;
         await loadViirsImage();
         loadGallery();
+        loadSeriesRegions();
+        loadSeriesChart('MMR');
     });
     </script>
 </body>

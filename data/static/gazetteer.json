@@ -1,0 +1,1188 @@
+{
+ "version": "gazetteer-v1",
+ "source": "GADM 4.1 (L1/L2) + 机器整理中英别名（待人工核查）",
+ "note": "仅缅甸境内省级/县级；国家级地名由 news_geocoder 黑名单排除。坐标为行政区代表点。",
+ "entries": [
+  {
+   "id": "MMR.1_1",
+   "level": 1,
+   "name_en": "Ayeyarwady",
+   "lat": 17.0875,
+   "lon": 95.13996,
+   "parent": null,
+   "name_zh": "伊洛瓦底省",
+   "needs_review": false,
+   "aliases": [
+    "Ayeyarwaddy",
+    "Ayeyawady",
+    "Irrawaddy",
+    "伊洛瓦底",
+    "伊洛瓦底省"
+   ]
+  },
+  {
+   "id": "MMR.2_1",
+   "level": 1,
+   "name_en": "Bago",
+   "lat": 18.2046,
+   "lon": 96.26958,
+   "parent": null,
+   "name_zh": "勃固省",
+   "needs_review": false,
+   "aliases": [
+    "Pegu",
+    "Pégou",
+    "勃固",
+    "勃固省"
+   ]
+  },
+  {
+   "id": "MMR.3_1",
+   "level": 1,
+   "name_en": "Chin",
+   "lat": 22.3754,
+   "lon": 93.62534,
+   "parent": null,
+   "name_zh": "钦邦",
+   "needs_review": false,
+   "aliases": [
+    "ChinHills",
+    "钦",
+    "钦邦"
+   ]
+  },
+  {
+   "id": "MMR.4_1",
+   "level": 1,
+   "name_en": "Kachin",
+   "lat": 26.09285,
+   "lon": 97.37286,
+   "parent": null,
+   "name_zh": "克钦邦",
+   "needs_review": false,
+   "aliases": [
+    "JingphawMungdaw",
+    "克钦",
+    "克钦邦"
+   ]
+  },
+  {
+   "id": "MMR.5_1",
+   "level": 1,
+   "name_en": "Kayah",
+   "lat": 19.2384,
+   "lon": 97.33279,
+   "parent": null,
+   "name_zh": "克耶邦",
+   "needs_review": false,
+   "aliases": [
+    "Karenni",
+    "克耶",
+    "克耶邦"
+   ]
+  },
+  {
+   "id": "MMR.6_1",
+   "level": 1,
+   "name_en": "Kayin",
+   "lat": 17.35755,
+   "lon": 97.79871,
+   "parent": null,
+   "name_zh": "克伦邦",
+   "needs_review": false,
+   "aliases": [
+    "Karen",
+    "Karin",
+    "Kawthoolei",
+    "Kawthulei",
+    "克伦",
+    "克伦邦"
+   ]
+  },
+  {
+   "id": "MMR.7_1",
+   "level": 1,
+   "name_en": "Magway",
+   "lat": 20.76375,
+   "lon": 94.57903,
+   "parent": null,
+   "name_zh": "马圭省",
+   "needs_review": false,
+   "aliases": [
+    "Magwe",
+    "Minbu",
+    "马圭",
+    "马圭省"
+   ]
+  },
+  {
+   "id": "MMR.8_1",
+   "level": 1,
+   "name_en": "Mandalay",
+   "lat": 21.52595,
+   "lon": 95.83241,
+   "parent": null,
+   "name_zh": "曼德勒省",
+   "needs_review": false,
+   "aliases": [
+    "曼德勒",
+    "曼德勒省"
+   ]
+  },
+  {
+   "id": "MMR.9_1",
+   "level": 1,
+   "name_en": "Mon",
+   "lat": 16.3,
+   "lon": 97.84691,
+   "parent": null,
+   "name_zh": "孟邦",
+   "needs_review": false,
+   "aliases": [
+    "Mun",
+    "孟",
+    "孟邦"
+   ]
+  },
+  {
+   "id": "MMR.10_1",
+   "level": 1,
+   "name_en": "Naypyitaw",
+   "lat": 19.7092,
+   "lon": 96.09475,
+   "parent": null,
+   "name_zh": "内比都",
+   "needs_review": false,
+   "aliases": [
+    "NayPyiTaw",
+    "Naypyidaw",
+    "内比都"
+   ]
+  },
+  {
+   "id": "MMR.11_1",
+   "level": 1,
+   "name_en": "Rakhine",
+   "lat": 19.4208,
+   "lon": 94.25478,
+   "parent": null,
+   "name_zh": "若开邦",
+   "needs_review": false,
+   "aliases": [
+    "Arakan",
+    "若开",
+    "若开邦"
+   ]
+  },
+  {
+   "id": "MMR.12_1",
+   "level": 1,
+   "name_en": "Sagaing",
+   "lat": 24.4882,
+   "lon": 95.308,
+   "parent": null,
+   "name_zh": "实皆省",
+   "needs_review": false,
+   "aliases": [
+    "实皆",
+    "实皆省"
+   ]
+  },
+  {
+   "id": "MMR.13_1",
+   "level": 1,
+   "name_en": "Shan",
+   "lat": 21.72305,
+   "lon": 98.38041,
+   "parent": null,
+   "name_zh": "掸邦",
+   "needs_review": false,
+   "aliases": [
+    "掸",
+    "掸邦"
+   ]
+  },
+  {
+   "id": "MMR.14_1",
+   "level": 1,
+   "name_en": "Tanintharyi",
+   "lat": 12.5383,
+   "lon": 99.05939,
+   "parent": null,
+   "name_zh": "德林达依省",
+   "needs_review": false,
+   "aliases": [
+    "Tenasserim",
+    "Thanintharyi",
+    "德林达依",
+    "德林达依省"
+   ]
+  },
+  {
+   "id": "MMR.15_1",
+   "level": 1,
+   "name_en": "Yangon",
+   "lat": 17.03405,
+   "lon": 96.12215,
+   "parent": null,
+   "name_zh": "仰光省",
+   "needs_review": false,
+   "aliases": [
+    "Rangoon",
+    "Rangum",
+    "Rangun",
+    "Rang£n",
+    "仰光",
+    "仰光省"
+   ]
+  },
+  {
+   "id": "MMR.1.1_1",
+   "level": 2,
+   "name_en": "Bassein",
+   "lat": 16.7491,
+   "lon": 94.655,
+   "parent": "MMR.1_1",
+   "name_zh": "勃生",
+   "needs_review": true,
+   "aliases": [
+    "Pathein",
+    "勃生"
+   ]
+  },
+  {
+   "id": "MMR.1.2_1",
+   "level": 2,
+   "name_en": "Hinthada",
+   "lat": 17.90555,
+   "lon": 95.18046,
+   "parent": "MMR.1_1",
+   "name_zh": "兴实达",
+   "needs_review": true,
+   "aliases": [
+    "Henzada",
+    "Hinthata",
+    "兴实达"
+   ]
+  },
+  {
+   "id": "MMR.1.3_1",
+   "level": 2,
+   "name_en": "Maubin",
+   "lat": 17.0118,
+   "lon": 95.52779,
+   "parent": "MMR.1_1",
+   "name_zh": "茂宾",
+   "needs_review": true,
+   "aliases": [
+    "Ma",
+    "Ma-U-Pin",
+    "Ma-oo-beng",
+    "Manbin",
+    "茂宾"
+   ]
+  },
+  {
+   "id": "MMR.1.4_1",
+   "level": 2,
+   "name_en": "Myoungmya",
+   "lat": 16.4631,
+   "lon": 95.09604,
+   "parent": "MMR.1_1",
+   "name_zh": "苗米亚",
+   "needs_review": true,
+   "aliases": [
+    "Myaungmya",
+    "苗米亚"
+   ]
+  },
+  {
+   "id": "MMR.1.5_1",
+   "level": 2,
+   "name_en": "Pharpon",
+   "lat": 16.1836,
+   "lon": 95.55365,
+   "parent": "MMR.1_1",
+   "name_zh": "帕蓬",
+   "needs_review": true,
+   "aliases": [
+    "Pyapon",
+    "帕蓬"
+   ]
+  },
+  {
+   "id": "MMR.2.1_1",
+   "level": 2,
+   "name_en": "Pegu",
+   "lat": 17.6953,
+   "lon": 96.63877,
+   "parent": "MMR.2_1",
+   "name_zh": "勃固",
+   "needs_review": true,
+   "aliases": [
+    "Bago",
+    "勃固"
+   ]
+  },
+  {
+   "id": "MMR.2.2_1",
+   "level": 2,
+   "name_en": "Pyay",
+   "lat": 18.76415,
+   "lon": 95.27836,
+   "parent": "MMR.2_1",
+   "name_zh": "卑谬",
+   "needs_review": true,
+   "aliases": [
+    "Prome",
+    "Pye",
+    "卑谬"
+   ]
+  },
+  {
+   "id": "MMR.2.3_1",
+   "level": 2,
+   "name_en": "Taungoo",
+   "lat": 18.7989,
+   "lon": 96.24501,
+   "parent": "MMR.2_1",
+   "name_zh": "东吁",
+   "needs_review": true,
+   "aliases": [
+    "Taungngu",
+    "Toungoo",
+    "东吁"
+   ]
+  },
+  {
+   "id": "MMR.2.4_1",
+   "level": 2,
+   "name_en": "Thayarwady",
+   "lat": 18.1239,
+   "lon": 95.77537,
+   "parent": "MMR.2_1",
+   "name_zh": "沙耶瓦底",
+   "needs_review": true,
+   "aliases": [
+    "Tharrawa",
+    "Tharrawaddy",
+    "Tharyarwady",
+    "Thayawaddy",
+    "沙耶瓦底"
+   ]
+  },
+  {
+   "id": "MMR.3.1_1",
+   "level": 2,
+   "name_en": "Mindat",
+   "lat": 21.43475,
+   "lon": 93.35372,
+   "parent": "MMR.3_1",
+   "name_zh": "敏达",
+   "needs_review": true,
+   "aliases": [
+    "敏达"
+   ]
+  },
+  {
+   "id": "MMR.3.2_1",
+   "level": 2,
+   "name_en": "Palam",
+   "lat": 23.05475,
+   "lon": 93.68187,
+   "parent": "MMR.3_1",
+   "name_zh": "帕兰",
+   "needs_review": true,
+   "aliases": [
+    "Falam",
+    "Hpalam",
+    "帕兰"
+   ]
+  },
+  {
+   "id": "MMR.4.1_1",
+   "level": 2,
+   "name_en": "Bhamo",
+   "lat": 24.27235,
+   "lon": 97.18776,
+   "parent": "MMR.4_1",
+   "name_zh": "八莫",
+   "needs_review": true,
+   "aliases": [
+    "Bhamaw;Banmo",
+    "Hsinkai",
+    "八莫"
+   ]
+  },
+  {
+   "id": "MMR.4.2_1",
+   "level": 2,
+   "name_en": "Myitkyina",
+   "lat": 25.76755,
+   "lon": 97.29314,
+   "parent": "MMR.4_1",
+   "name_zh": "密支那",
+   "needs_review": true,
+   "aliases": [
+    "密支那"
+   ]
+  },
+  {
+   "id": "MMR.4.3_1",
+   "level": 2,
+   "name_en": "Putao",
+   "lat": 27.26455,
+   "lon": 97.8915,
+   "parent": "MMR.4_1",
+   "name_zh": "葡萄",
+   "needs_review": true,
+   "aliases": [
+    "FortHertz",
+    "Kamde",
+    "Pudao",
+    "Putato",
+    "葡萄"
+   ]
+  },
+  {
+   "id": "MMR.5.1_1",
+   "level": 2,
+   "name_en": "Bawlake",
+   "lat": 18.96365,
+   "lon": 97.3455,
+   "parent": "MMR.5_1",
+   "name_zh": "包拉克",
+   "needs_review": true,
+   "aliases": [
+    "包拉克"
+   ]
+  },
+  {
+   "id": "MMR.5.2_1",
+   "level": 2,
+   "name_en": "Loikaw",
+   "lat": 19.5112,
+   "lon": 97.38698,
+   "parent": "MMR.5_1",
+   "name_zh": "垒固",
+   "needs_review": true,
+   "aliases": [
+    "Loi-kaw",
+    "Luykau",
+    "垒固"
+   ]
+  },
+  {
+   "id": "MMR.6.1_1",
+   "level": 2,
+   "name_en": "Hpa-an",
+   "lat": 16.0345,
+   "lon": 98.214,
+   "parent": "MMR.6_1",
+   "name_zh": "帕安",
+   "needs_review": true,
+   "aliases": [
+    "Hpa-An",
+    "Pa-an",
+    "Paan",
+    "Pha-An",
+    "帕安"
+   ]
+  },
+  {
+   "id": "MMR.6.2_1",
+   "level": 2,
+   "name_en": "Kawkareik",
+   "lat": 18.0015,
+   "lon": 97.43995,
+   "parent": "MMR.6_1",
+   "name_zh": "高加力",
+   "needs_review": true,
+   "aliases": [
+    "Kawkareit",
+    "Kawkayeik",
+    "Kawkeraik",
+    "高加力"
+   ]
+  },
+  {
+   "id": "MMR.6.3_1",
+   "level": 2,
+   "name_en": "Myawady",
+   "lat": 16.55935,
+   "lon": 98.48494,
+   "parent": "MMR.6_1",
+   "name_zh": "妙瓦底",
+   "needs_review": true,
+   "aliases": [
+    "Myawaddy",
+    "妙瓦底"
+   ]
+  },
+  {
+   "id": "MMR.7.1_1",
+   "level": 2,
+   "name_en": "MagweMinbu",
+   "lat": 20.2714,
+   "lon": 95.32694,
+   "parent": "MMR.7_1",
+   "name_zh": "马圭",
+   "needs_review": true,
+   "aliases": [
+    "Magway",
+    "Magwe",
+    "Minbu",
+    "马圭"
+   ]
+  },
+  {
+   "id": "MMR.7.2_1",
+   "level": 2,
+   "name_en": "Minbu",
+   "lat": 20.35295,
+   "lon": 94.50918,
+   "parent": "MMR.7_1",
+   "name_zh": "敏巫",
+   "needs_review": true,
+   "aliases": [
+    "敏巫"
+   ]
+  },
+  {
+   "id": "MMR.7.3_1",
+   "level": 2,
+   "name_en": "Pakokku",
+   "lat": 21.7679,
+   "lon": 94.84563,
+   "parent": "MMR.7_1",
+   "name_zh": "帕科库",
+   "needs_review": true,
+   "aliases": [
+    "Pagukku",
+    "Pakkoku",
+    "Pakoku",
+    "帕科库"
+   ]
+  },
+  {
+   "id": "MMR.7.4_1",
+   "level": 2,
+   "name_en": "Thayetmyo",
+   "lat": 19.3971,
+   "lon": 95.14232,
+   "parent": "MMR.7_1",
+   "name_zh": "代德",
+   "needs_review": true,
+   "aliases": [
+    "Thayet",
+    "Thayetm",
+    "Thyatmyo",
+    "代德"
+   ]
+  },
+  {
+   "id": "MMR.8.1_1",
+   "level": 2,
+   "name_en": "Kyaukse",
+   "lat": 21.58025,
+   "lon": 96.15917,
+   "parent": "MMR.8_1",
+   "name_zh": "皎克西",
+   "needs_review": true,
+   "aliases": [
+    "皎克西"
+   ]
+  },
+  {
+   "id": "MMR.8.2_1",
+   "level": 2,
+   "name_en": "Mandalay",
+   "lat": 21.97585,
+   "lon": 96.40299,
+   "parent": "MMR.8_1",
+   "name_zh": "曼德勒",
+   "needs_review": true,
+   "aliases": [
+    "曼德勒"
+   ]
+  },
+  {
+   "id": "MMR.8.3_1",
+   "level": 2,
+   "name_en": "Meiktila",
+   "lat": 20.9303,
+   "lon": 96.03652,
+   "parent": "MMR.8_1",
+   "name_zh": "密铁拉",
+   "needs_review": true,
+   "aliases": [
+    "密铁拉"
+   ]
+  },
+  {
+   "id": "MMR.8.4_1",
+   "level": 2,
+   "name_en": "Myingyan",
+   "lat": 21.1374,
+   "lon": 95.31116,
+   "parent": "MMR.8_1",
+   "name_zh": "敏建",
+   "needs_review": true,
+   "aliases": [
+    "Myingan",
+    "Myingyin",
+    "敏建"
+   ]
+  },
+  {
+   "id": "MMR.8.5_1",
+   "level": 2,
+   "name_en": "Pyin-Oo-Lwin",
+   "lat": 22.8522,
+   "lon": 96.31397,
+   "parent": "MMR.8_1",
+   "name_zh": "彬乌伦",
+   "needs_review": true,
+   "aliases": [
+    "Maymyo",
+    "Meimyu",
+    "Pyin Oo Lwin",
+    "PyinULwin",
+    "彬乌伦"
+   ]
+  },
+  {
+   "id": "MMR.8.6_1",
+   "level": 2,
+   "name_en": "Yamethin",
+   "lat": 19.9958,
+   "lon": 96.07865,
+   "parent": "MMR.8_1",
+   "name_zh": "耶梅丁",
+   "needs_review": true,
+   "aliases": [
+    "Yamethinn",
+    "Yemathin",
+    "耶梅丁"
+   ]
+  },
+  {
+   "id": "MMR.9.1_1",
+   "level": 2,
+   "name_en": "Mawlamyine",
+   "lat": 15.76525,
+   "lon": 97.78817,
+   "parent": "MMR.9_1",
+   "name_zh": "毛淡棉",
+   "needs_review": true,
+   "aliases": [
+    "Mawlamyaing",
+    "Mawlemyine",
+    "Moulmein",
+    "毛淡棉"
+   ]
+  },
+  {
+   "id": "MMR.9.2_1",
+   "level": 2,
+   "name_en": "Thaton",
+   "lat": 17.10625,
+   "lon": 97.27371,
+   "parent": "MMR.9_1",
+   "name_zh": "萨通",
+   "needs_review": true,
+   "aliases": [
+    "Tha-tun",
+    "Thadon",
+    "萨通"
+   ]
+  },
+  {
+   "id": "MMR.10.1_1",
+   "level": 2,
+   "name_en": "Naypyitaw",
+   "lat": 19.7092,
+   "lon": 96.09475,
+   "parent": "MMR.10_1",
+   "name_zh": "内比都",
+   "needs_review": true,
+   "aliases": [
+    "Nay Pyi Taw",
+    "Naypyidaw",
+    "内比都"
+   ]
+  },
+  {
+   "id": "MMR.11.1_1",
+   "level": 2,
+   "name_en": "Buthidaung",
+   "lat": 20.80095,
+   "lon": 92.66948,
+   "parent": "MMR.11_1",
+   "name_zh": "布迪当",
+   "needs_review": true,
+   "aliases": [
+    "Buthedaung",
+    "Buthitaung",
+    "布迪当"
+   ]
+  },
+  {
+   "id": "MMR.11.2_1",
+   "level": 2,
+   "name_en": "Kyaunkpyu",
+   "lat": 19.935,
+   "lon": 94.04203,
+   "parent": "MMR.11_1",
+   "name_zh": "皎漂",
+   "needs_review": true,
+   "aliases": [
+    "Kyaukphyu",
+    "Kyaukpyu",
+    "皎漂"
+   ]
+  },
+  {
+   "id": "MMR.11.3_1",
+   "level": 2,
+   "name_en": "Maungtaw",
+   "lat": 20.9825,
+   "lon": 92.35704,
+   "parent": "MMR.11_1",
+   "name_zh": "孟都",
+   "needs_review": true,
+   "aliases": [
+    "Maungdaw",
+    "孟都"
+   ]
+  },
+  {
+   "id": "MMR.11.4_1",
+   "level": 2,
+   "name_en": "Sittwe",
+   "lat": 20.5567,
+   "lon": 93.47811,
+   "parent": "MMR.11_1",
+   "name_zh": "实兑",
+   "needs_review": true,
+   "aliases": [
+    "Akyab",
+    "Sittway",
+    "Sitwe",
+    "实兑"
+   ]
+  },
+  {
+   "id": "MMR.11.5_1",
+   "level": 2,
+   "name_en": "Thandwe",
+   "lat": 18.4185,
+   "lon": 94.55748,
+   "parent": "MMR.11_1",
+   "name_zh": "丹兑",
+   "needs_review": true,
+   "aliases": [
+    "Arakan",
+    "Sandoway",
+    "Thandw",
+    "Thantwe",
+    "丹兑"
+   ]
+  },
+  {
+   "id": "MMR.12.1_1",
+   "level": 2,
+   "name_en": "Hkamti",
+   "lat": 25.83695,
+   "lon": 95.56387,
+   "parent": "MMR.12_1",
+   "name_zh": "坎迪",
+   "needs_review": true,
+   "aliases": [
+    "Hamti",
+    "Kamti",
+    "Kanti",
+    "SingkalingHkamti",
+    "坎迪"
+   ]
+  },
+  {
+   "id": "MMR.12.2_1",
+   "level": 2,
+   "name_en": "Kalemyo",
+   "lat": 22.94235,
+   "lon": 94.42911,
+   "parent": "MMR.12_1",
+   "name_zh": "卡莱",
+   "needs_review": true,
+   "aliases": [
+    "Kalay",
+    "Kale",
+    "KaleMyo",
+    "卡莱"
+   ]
+  },
+  {
+   "id": "MMR.12.3_1",
+   "level": 2,
+   "name_en": "Katha",
+   "lat": 24.2089,
+   "lon": 95.89086,
+   "parent": "MMR.12_1",
+   "name_zh": "杰沙",
+   "needs_review": true,
+   "aliases": [
+    "杰沙"
+   ]
+  },
+  {
+   "id": "MMR.12.4_1",
+   "level": 2,
+   "name_en": "Mawleik",
+   "lat": 23.93585,
+   "lon": 94.63605,
+   "parent": "MMR.12_1",
+   "name_zh": "毛莱",
+   "needs_review": true,
+   "aliases": [
+    "Mawlaik",
+    "毛莱"
+   ]
+  },
+  {
+   "id": "MMR.12.5_1",
+   "level": 2,
+   "name_en": "Monywa",
+   "lat": 22.29165,
+   "lon": 94.95874,
+   "parent": "MMR.12_1",
+   "name_zh": "蒙育瓦",
+   "needs_review": true,
+   "aliases": [
+    "蒙育瓦"
+   ]
+  },
+  {
+   "id": "MMR.12.6_1",
+   "level": 2,
+   "name_en": "Sagaing",
+   "lat": 21.91375,
+   "lon": 95.70022,
+   "parent": "MMR.12_1",
+   "name_zh": "实皆",
+   "needs_review": true,
+   "aliases": [
+    "Sitkaing",
+    "Sugaing",
+    "实皆"
+   ]
+  },
+  {
+   "id": "MMR.12.7_1",
+   "level": 2,
+   "name_en": "Shwebo",
+   "lat": 23.0146,
+   "lon": 95.45682,
+   "parent": "MMR.12_1",
+   "name_zh": "瑞波",
+   "needs_review": true,
+   "aliases": [
+    "瑞波"
+   ]
+  },
+  {
+   "id": "MMR.12.8_1",
+   "level": 2,
+   "name_en": "Tamu",
+   "lat": 24.22125,
+   "lon": 94.42314,
+   "parent": "MMR.12_1",
+   "name_zh": "达木",
+   "needs_review": true,
+   "aliases": [
+    "Tama",
+    "Tammu",
+    "Tana",
+    "达木"
+   ]
+  },
+  {
+   "id": "MMR.13.1_1",
+   "level": 2,
+   "name_en": "Kengtung",
+   "lat": 21.54675,
+   "lon": 99.70595,
+   "parent": "MMR.13_1",
+   "name_zh": "景栋",
+   "needs_review": true,
+   "aliases": [
+    "Kengtong",
+    "Kentung",
+    "Kyaingdon",
+    "Kyaingtong",
+    "景栋"
+   ]
+  },
+  {
+   "id": "MMR.13.2_1",
+   "level": 2,
+   "name_en": "Kunlong",
+   "lat": 23.4027,
+   "lon": 98.80106,
+   "parent": "MMR.13_1",
+   "name_zh": "昆龙",
+   "needs_review": true,
+   "aliases": [
+    "Kunglon",
+    "Kunlon",
+    "KunlongFerry",
+    "昆龙"
+   ]
+  },
+  {
+   "id": "MMR.13.3_1",
+   "level": 2,
+   "name_en": "Kyaukme",
+   "lat": 23.044,
+   "lon": 97.04897,
+   "parent": "MMR.13_1",
+   "name_zh": "皎梅",
+   "needs_review": true,
+   "aliases": [
+    "皎梅"
+   ]
+  },
+  {
+   "id": "MMR.13.4_1",
+   "level": 2,
+   "name_en": "Lasho",
+   "lat": 22.44385,
+   "lon": 98.5606,
+   "parent": "MMR.13_1",
+   "name_zh": "腊戍",
+   "needs_review": true,
+   "aliases": [
+    "Lashio",
+    "腊戍"
+   ]
+  },
+  {
+   "id": "MMR.13.5_1",
+   "level": 2,
+   "name_en": "Lauking",
+   "lat": 23.9142,
+   "lon": 98.55423,
+   "parent": "MMR.13_1",
+   "name_zh": "老街",
+   "needs_review": true,
+   "aliases": [
+    "Laukai",
+    "Laukkai",
+    "老街"
+   ]
+  },
+  {
+   "id": "MMR.13.6_1",
+   "level": 2,
+   "name_en": "Loilen",
+   "lat": 20.8465,
+   "lon": 97.95116,
+   "parent": "MMR.13_1",
+   "name_zh": "莱林",
+   "needs_review": true,
+   "aliases": [
+    "Laihka",
+    "Loi-lem",
+    "Loi-leng",
+    "Loilem",
+    "莱林"
+   ]
+  },
+  {
+   "id": "MMR.13.7_1",
+   "level": 2,
+   "name_en": "Mongphat",
+   "lat": 21.2535,
+   "lon": 100.36426,
+   "parent": "MMR.13_1",
+   "name_zh": "孟帕亚",
+   "needs_review": true,
+   "aliases": [
+    "Maingbyat",
+    "孟帕亚"
+   ]
+  },
+  {
+   "id": "MMR.13.8_1",
+   "level": 2,
+   "name_en": "Mongsat",
+   "lat": 20.68805,
+   "lon": 99.07903,
+   "parent": "MMR.13_1",
+   "name_zh": "孟萨",
+   "needs_review": true,
+   "aliases": [
+    "Maingsat",
+    "MuangSat",
+    "孟萨"
+   ]
+  },
+  {
+   "id": "MMR.13.9_1",
+   "level": 2,
+   "name_en": "Muse",
+   "lat": 23.70275,
+   "lon": 97.99362,
+   "parent": "MMR.13_1",
+   "name_zh": "木姐",
+   "needs_review": true,
+   "aliases": [
+    "Mu-se",
+    "木姐"
+   ]
+  },
+  {
+   "id": "MMR.13.10_1",
+   "level": 2,
+   "name_en": "Tarchilaik",
+   "lat": 20.66695,
+   "lon": 99.91655,
+   "parent": "MMR.13_1",
+   "name_zh": "大其力",
+   "needs_review": true,
+   "aliases": [
+    "Tachileik",
+    "Tachilek",
+    "ThaChale",
+    "ThaChiLek",
+    "大其力"
+   ]
+  },
+  {
+   "id": "MMR.13.11_1",
+   "level": 2,
+   "name_en": "Taunggye",
+   "lat": 20.78225,
+   "lon": 97.0155,
+   "parent": "MMR.13_1",
+   "name_zh": "东枝",
+   "needs_review": true,
+   "aliases": [
+    "Taunggyi",
+    "东枝"
+   ]
+  },
+  {
+   "id": "MMR.14.1_1",
+   "level": 2,
+   "name_en": "Dawei",
+   "lat": 14.1874,
+   "lon": 98.44757,
+   "parent": "MMR.14_1",
+   "name_zh": "土瓦",
+   "needs_review": true,
+   "aliases": [
+    "Daewi",
+    "Htawei",
+    "Tavoi",
+    "Tavoy",
+    "土瓦"
+   ]
+  },
+  {
+   "id": "MMR.14.2_1",
+   "level": 2,
+   "name_en": "Kawthoung",
+   "lat": 10.95535,
+   "lon": 98.87447,
+   "parent": "MMR.14_1",
+   "name_zh": "高当",
+   "needs_review": true,
+   "aliases": [
+    "Ka",
+    "KauSaung",
+    "Kawsung",
+    "Kawthaung",
+    "高当"
+   ]
+  },
+  {
+   "id": "MMR.14.3_1",
+   "level": 2,
+   "name_en": "Mergui",
+   "lat": 12.42055,
+   "lon": 99.04992,
+   "parent": "MMR.14_1",
+   "name_zh": "丹老",
+   "needs_review": true,
+   "aliases": [
+    "Myeik",
+    "丹老"
+   ]
+  },
+  {
+   "id": "MMR.15.1_1",
+   "level": 2,
+   "name_en": "Yangon-E",
+   "lat": 16.83345,
+   "lon": 96.07913,
+   "parent": "MMR.15_1",
+   "name_zh": "仰光",
+   "needs_review": true,
+   "aliases": [
+    "Rangoon",
+    "Yangon",
+    "YangonEast",
+    "仰光"
+   ]
+  },
+  {
+   "id": "MMR.15.2_1",
+   "level": 2,
+   "name_en": "Yangon-N",
+   "lat": 17.2722,
+   "lon": 96.00194,
+   "parent": "MMR.15_1",
+   "name_zh": "仰光",
+   "needs_review": true,
+   "aliases": [
+    "Rangoon",
+    "Yangon",
+    "YangonNorth",
+    "仰光"
+   ]
+  },
+  {
+   "id": "MMR.15.3_1",
+   "level": 2,
+   "name_en": "Yangon-S",
+   "lat": 16.7325,
+   "lon": 96.48236,
+   "parent": "MMR.15_1",
+   "name_zh": "仰光",
+   "needs_review": true,
+   "aliases": [
+    "Rangoon",
+    "Yangon",
+    "YangonSouth",
+    "仰光"
+   ]
+  },
+  {
+   "id": "MMR.15.4_1",
+   "level": 2,
+   "name_en": "Yangon-W",
+   "lat": 16.8209,
+   "lon": 96.16496,
+   "parent": "MMR.15_1",
+   "name_zh": "仰光",
+   "needs_review": true,
+   "aliases": [
+    "Rangoon",
+    "Yangon",
+    "YangonWest",
+    "仰光"
+   ]
+  }
+ ]
+}

@@ -600,6 +600,30 @@ def viirs_status_api():
         return jsonify({"success": False, "error": str(e)}), 500
 
 
+@app.route("/api/viirs/series", methods=["GET"])
+def viirs_series_api():
+    """VIIRS 月度夜光实验序列（全国 MMR 或 GADM 省码）。
+
+    实验口径：正值有效像元均值，cf_cvg=0 按缺测；异常月只标记不修正。
+    不进入 risk-v2 正式评分；正式接入待 D1–D5 口径审定。
+    首算约 90 秒（磁盘缓存后秒回）；VIIRS_ROOT 未配置返回 503。
+    """
+    try:
+        from analyzer.viirs_indicators import get_series
+        region = (request.args.get('region') or 'MMR').strip()
+        if not re.fullmatch(r'[A-Za-z0-9._-]{2,16}', region):
+            return jsonify(success=False, error='region 参数非法'), 400
+        result = get_series(region)
+        if result.get('status') == 'ok':
+            return jsonify(success=True, data=result)
+        if result.get('status') == 'bad_region':
+            return jsonify(success=False, error=result.get('reason')), 400
+        return jsonify(success=False, error=result.get('reason', '夜光序列不可用'), data=result), 503
+    except Exception as e:
+        logger.error('/api/viirs/series 失败: %s', type(e).__name__)
+        return jsonify(success=False, error='夜光序列暂不可用'), 500
+
+
 @app.route("/api/viirs/image", methods=["GET"])
 def viirs_image():
     """
@@ -1040,6 +1064,90 @@ def event_density_map():
         return jsonify(success=False, error=str(e)), 409
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
+
+
+@app.route("/api/map/news_points", methods=["GET"])
+def map_news_points():
+    """新闻地名提及点（实验图层）：NER 地名反查 gazetteer，唯一命中才落点。
+
+    语义为"新闻提及地点"，不是事件发生地；与 GDELT 事件图层独立、不混算。
+    国家级提及（缅甸/中国等）与多地名歧义新闻不落点，统计在 stats 中如实报告。
+    """
+    try:
+        days = request.args.get("days", 30, type=int)
+        from analyzer.news_geocoder import geocode_news_list
+        from utils.data_contract import business_date, time_window, FORMAL_MODES
+        start, end = time_window(days, request.args.get('end_date'))
+        source = request.args.get('source') or None
+        rows = []
+        for row in get_data_loader().load_raw_news():
+            if not isinstance(row, dict) or row.get('run_kind', 'existing') not in FORMAL_MODES:
+                continue
+            day = business_date(row.get('published_at') or row.get('pub_time'))
+            if day is None or not start <= day < end:
+                continue
+            if source and row.get('source') != source:
+                continue
+            rows.append(row)
+        result = geocode_news_list(rows)
+        result['window'] = {'days': days, 'start': start.isoformat(), 'end': end.isoformat(),
+                            'end_exclusive': True}
+        result['revision'] = get_data_loader().revision()
+        return jsonify(success=True, data=result)
+    except Exception as e:
+        logger.error('/api/map/news_points 失败: %s', type(e).__name__)
+        return jsonify(success=False, error='新闻地名图层暂不可用'), 500
+
+
+@app.route("/api/bilateral", methods=["GET"])
+def bilateral_relations():
+    """双边关系三层聚合（实验面板，只读不评分）。
+
+    动态层：GDELT 五项关系/结构指标（risk-v3 实验口径，描述性非因果）；
+    结构层：中缅贸易精编数据（data/static/bilateral_trade.json，带来源与置信度）；
+    政策层："政策监测-*"查询组新闻时间线（Google News 聚合，需代理）。
+    """
+    try:
+        import json as _json
+        import os as _os
+        days = request.args.get('days', 30, type=int)
+        from analyzer.geo_indicators import compute_geo_indicators, INDICATOR_NAMES
+        from utils.data_contract import business_date, time_window
+        events = [e for e in _query_events(days) if e.get('source', 'gdelt') == 'gdelt']
+        geo = compute_geo_indicators(events)
+        keys = ('china_myanmar_relation', 'neighbor_relation', 'western_relation',
+                'china_us_rivalry', 'intl_sanction')
+        dynamic = {k: {**geo['indicators'][k], 'name_zh': INDICATOR_NAMES.get(k, k)} for k in keys}
+
+        trade_path = _os.path.join(app.root_path, 'data', 'static', 'bilateral_trade.json')
+        trade = None
+        if _os.path.isfile(trade_path):
+            with open(trade_path, encoding='utf-8') as f:
+                trade = _json.load(f)
+
+        start, end = time_window(days, request.args.get('end_date'))
+        policy = []
+        for row in get_data_loader().load_raw_news():
+            if not isinstance(row, dict) or not str(row.get('source', '')).startswith('政策监测'):
+                continue
+            day = business_date(row.get('published_at') or row.get('pub_time'))
+            if day is None or not start <= day < end:
+                continue
+            policy.append({'date': day.isoformat(), 'title': str(row.get('title', ''))[:150],
+                           'source': row.get('source'), 'url': row.get('url', '')})
+        policy.sort(key=lambda p: p['date'], reverse=True)
+
+        return jsonify(success=True, data={
+            'dynamic': {'indicators': dynamic, 'event_count': geo['event_count'],
+                        'algorithm_version': geo['algorithm_version'], 'window_days': days,
+                        'note': geo.get('note', '')},
+            'structure': trade,
+            'policy': {'count': len(policy), 'items': policy[:20]},
+            'revision': get_data_loader().revision(),
+            'note': '动态层为 GDELT 实验口径（描述性非因果）；结构层为精编官方数据仅展示不进评分；政策层为查询组聚合，未命中时为空不代表无政策动态。'})
+    except Exception as e:
+        logger.error('/api/bilateral 失败: %s', type(e).__name__)
+        return jsonify(success=False, error='双边关系面板暂不可用'), 500
 
 
 @app.route("/api/trend", methods=["GET"])

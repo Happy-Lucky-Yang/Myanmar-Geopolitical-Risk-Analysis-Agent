@@ -66,6 +66,9 @@ inventory-*.json
 .pytest_cache/
 *_temp.*
 docs/_proposal_temp.txt
+# 私密文档抽取文本缓存（申报书/纪要等团队私密材料）与答辩内部手册，不入公开仓库
+_extract/
+docs/答辩技术手册*
 # 临时验证脚本
 *_tmp_*.py
 # 私密文档（汇报/学习资料，不入库；请手动移入私密目录）

@@ -1,0 +1,51 @@
+{
+  "version": "bilateral-trade-v1",
+  "note": "中缅贸易结构层精编数据（公开官方来源整理）。仅展示背景，不参与风险评分；每条带来源与置信度，定期人工核对更新。",
+  "currency": "亿美元",
+  "records": [
+    {
+      "period": "2024",
+      "period_type": "annual",
+      "total": 162.9,
+      "china_export": null,
+      "china_import": null,
+      "yoy": null,
+      "source": "中国海关总署（公开报道转引）",
+      "confidence": "medium",
+      "retrieved": "2026-12-01"
+    },
+    {
+      "period": "2025",
+      "period_type": "annual",
+      "total": 194.0,
+      "china_export": 113.6,
+      "china_import": 80.4,
+      "yoy": 0.191,
+      "source": "中国海关总署（公开报道转引，同比+19.1%）",
+      "confidence": "medium",
+      "retrieved": "2026-12-01"
+    },
+    {
+      "period": "2026-01/2026-07",
+      "period_type": "cumulative_7m",
+      "total": 130.4,
+      "china_export": 71.6,
+      "china_import": 58.8,
+      "yoy": 0.267,
+      "source": "中国外交部《中国同缅甸的关系》官方页面（对缅出口+17%，自缅进口+41.1%）",
+      "url": "https://www.mfa.gov.cn/web/gjhdq_676201/gj_676203/yz_676205/1206_676788/sbgx_676792/",
+      "confidence": "high",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "context": {
+    "china_rank": "中国是缅甸第一大贸易伙伴",
+    "dependence_note": "中国占缅甸对外贸易总额约三分之一（估算口径，待 UN Comtrade / 商务部《缅甸贸易指南》逐年核实）",
+    "corridor": "中缅经济走廊（CMEC）：昆明—曼德勒—仰光/皎漂 三端支撑布局",
+    "structure_note": "中国对缅出口以机电、纺织原料为主；自缅进口以农产品、矿产、水产为主（商务部贸易指南口径）"
+  },
+  "needs_review": [
+    "2024/2025 年度数为公开报道转引，正式引用前以海关总署或 UN Comtrade 原始数据核对",
+    "缅方贸易依存度比例未获得逐年官方序列，暂以定性+估算表述"
+  ]
+}

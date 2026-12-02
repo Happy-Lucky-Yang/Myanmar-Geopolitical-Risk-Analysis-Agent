@@ -136,7 +136,12 @@ rss_feeds:
   frontier_myanmar:
     name: "Frontier Myanmar"
     rss_url: "https://www.frontiermyanmar.net/en/feed"
-    enabled: false   # 403 拒绝访问（2026-10 实测），停用
+    enabled: false   # 403 拒绝访问（2026-10 实测），已由 frontier_via_gn 替代
+    language: "en"
+  frontier_via_gn:
+    name: "Frontier Myanmar（经Google News）"
+    rss_url: "https://news.google.com/rss/search?q=site:frontiermyanmar.net&hl=en-US&gl=US&ceid=US:en"
+    enabled: true    # 原 feed 403 后的替代通道：site 查询限定单一媒体，来源逐条可确认；需代理（2026-12-01 代理未开暂未在线验证，与 google_news_en/zh 同通道）
     language: "en"
   dvb:
     name: "Democratic Voice of Burma"
@@ -152,6 +157,17 @@ rss_feeds:
     name: "Kachin News Group"
     rss_url: "https://kachinnews.com/feed"
     enabled: true    # 克钦独立媒体（英文），覆盖缅北冲突；2026-10 实测直连可用
+    language: "en"
+  # 政策监测查询组（双边关系模块政策层）：大国对缅政策/制裁/经济走廊动态，复用 Google News 代理通道
+  policy_watch_us_mmr:
+    name: "政策监测-美缅"
+    rss_url: "https://news.google.com/rss/search?q=US+Myanmar+sanctions+OR+policy+OR+aid&hl=en-US&gl=US&ceid=US:en"
+    enabled: true    # 需代理；回测锚点：2025-05 美国部分解除制裁的政策拐点
+    language: "en"
+  policy_watch_cn_mmr:
+    name: "政策监测-中缅"
+    rss_url: "https://news.google.com/rss/search?q=China+Myanmar+economic+corridor+OR+investment+OR+diplomacy&hl=en-US&gl=US&ceid=US:en"
+    enabled: true    # 需代理
     language: "en"
 
 
@@ -181,6 +197,18 @@ source_stance:
     stance: aggregator
     label: 国际聚合
     note: 聚合结果，来源媒体不可逐条确认
+  Frontier Myanmar（经Google News）:
+    stance: independent
+    label: 独立（深度报道）
+    note: 经 Google News site 查询聚合的 Frontier Myanmar 内容，来源逐条可确认
+  政策监测-美缅:
+    stance: aggregator
+    label: 政策监测
+    note: 双边关系模块政策层查询组（Google News 聚合），仅展示不参与评分
+  政策监测-中缅:
+    stance: aggregator
+    label: 政策监测
+    note: 双边关系模块政策层查询组（Google News 聚合），仅展示不参与评分
   UN News 中文:
     stance: international
     label: 国际组织

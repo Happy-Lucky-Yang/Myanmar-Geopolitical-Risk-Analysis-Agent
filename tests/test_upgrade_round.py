@@ -1,0 +1,91 @@
+"""本轮升级（VIIRS 实验序列 / 新闻 geocoding 图层 / 双边关系面板）端点与文件契约测试。"""
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+
+def test_bilateral_endpoint_three_layers():
+    from app import app
+    r = app.test_client().get('/api/bilateral?days=30')
+    assert r.status_code == 200
+    body = r.get_json()
+    assert body['success'] is True
+    d = body['data']
+    ind = d['dynamic']['indicators']
+    assert set(ind) == {'china_myanmar_relation', 'neighbor_relation', 'western_relation',
+                        'china_us_rivalry', 'intl_sanction'}
+    for k, v in ind.items():
+        assert 'value' in v and 'quality' in v and v['name_zh']
+    assert d['structure']['version'] == 'bilateral-trade-v1'
+    assert 'count' in d['policy'] and isinstance(d['policy']['items'], list)
+    assert '不进评分' in d['note']
+
+
+def test_trade_json_contract():
+    doc = json.loads((ROOT / 'data' / 'static' / 'bilateral_trade.json').read_text(encoding='utf-8'))
+    assert doc['currency'] and doc['records']
+    for rec in doc['records']:
+        assert rec['period'] and rec['source'] and rec['confidence'] in ('high', 'medium', 'low')
+        assert rec['total'] is None or rec['total'] > 0
+    assert doc['needs_review']  # 待核对项显式声明
+
+
+def test_news_points_endpoint_stats():
+    from app import app
+    r = app.test_client().get('/api/map/news_points?days=30')
+    assert r.status_code == 200
+    d = r.get_json()['data']
+    for key in ('total', 'located', 'ambiguous', 'country_only', 'no_match', 'with_locations'):
+        assert key in d['stats']
+    assert '不是事件发生地' in d['semantic']
+    assert d['window']['end_exclusive'] is True
+
+
+def test_viirs_series_endpoint_or_degraded():
+    from app import app
+    r = app.test_client().get('/api/viirs/series')
+    assert r.status_code in (200, 503)  # 503 = VIIRS_ROOT 未配置（队友环境）
+    if r.status_code == 200:
+        d = r.get_json()['data']
+        assert d['status'] == 'ok' and len(d['months']) >= 1
+        assert '实验' in d['note'] and len(d['mean_positive']) == len(d['months'])
+
+
+def test_viirs_series_rejects_bad_region():
+    from app import app
+    assert app.test_client().get('/api/viirs/series?region=%21%21').status_code == 400
+
+
+def test_gazetteer_file_contract():
+    doc = json.loads((ROOT / 'data' / 'static' / 'gazetteer.json').read_text(encoding='utf-8'))
+    entries = doc['entries']
+    assert doc['version'] == 'gazetteer-v1'
+    assert len(entries) == 78
+    for e in entries:
+        assert e['id'] and e['name_en'] and e['level'] in (1, 2)
+        assert isinstance(e['lat'], float) and isinstance(e['lon'], float)
+    l1 = [e for e in entries if e['level'] == 1]
+    assert all(e['name_zh'] for e in l1)  # 省级中文映射全覆盖
+
+
+def test_map_page_has_news_layer_control():
+    from app import app
+    html = app.test_client().get('/map').get_data(as_text=True)
+    assert 'lyr-news' in html and '新闻提及地点（实验）' in html
+
+
+def test_remote_sensing_page_has_series_card():
+    from app import app
+    html = app.test_client().get('/remote-sensing').get_data(as_text=True)
+    assert 'rs-series-card' in html and '月度辐亮度序列' in html
+
+
+def test_research_indicators_page_has_bilateral_card():
+    from app import app
+    html = app.test_client().get('/dashboard/indicators').get_data(as_text=True)
+    assert 'bilateral-body' in html and '双边关系' in html

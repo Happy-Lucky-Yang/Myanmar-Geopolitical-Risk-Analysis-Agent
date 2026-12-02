@@ -27,7 +27,7 @@ async function loadAll() {
     ++alertSequence; ++networkSequence; ++diagnosticSequence; ++multimodalSequence;
     setViewReport(null);
     if (mmChart) mmChart.clear();
-    var ids = ['overview-body', 'focus-events', 'alert-panel', 'geo-body', 'autocorr-body', 'diagnostic-body', 'correlation-body', 'spatial-detail', 'grid-spatial-body', 'data-coverage', 'daily-records'];
+    var ids = ['overview-body', 'focus-events', 'alert-panel', 'geo-body', 'autocorr-body', 'diagnostic-body', 'correlation-body', 'spatial-detail', 'grid-spatial-body', 'bilateral-body', 'data-coverage', 'daily-records'];
     ids.forEach(id => renderLoading(document.getElementById(id)));
     if (researchView === 'history') { loadHistory(); return; }
     var filters = readViewFilters();
@@ -68,7 +68,7 @@ function dashboardQuery(extra) {
 function loadResearch() {
     if (!dashboardSnapshot || researchSequence === dashboardSequence) return;
     researchSequence = dashboardSequence;
-    if (researchView === 'indicators') { loadAlert(); loadDiagnostic(); }
+    if (researchView === 'indicators') { loadAlert(); loadDiagnostic(); loadBilateral(); }
     if (researchView === 'spatial') { loadGeoPotential(); loadGridSpatial(); }
     if (researchView === 'multimodal') loadMultimodal();
 }
@@ -431,6 +431,72 @@ async function loadGeoPotential() {
         geoEl.innerHTML = acEl.innerHTML = errBox(e.message);
         var localEl = document.getElementById('spatial-detail');
         if (localEl) localEl.innerHTML = errBox(e.message);
+    }
+}
+
+/* ================= 双边关系实验面板（动态/结构/政策三层） ================= */
+var bilateralChart = null;
+// 视口变化时雷达图随容器重绘，避免 canvas 固定宽度撑出横向滚动
+window.addEventListener('resize', function () { if (bilateralChart) bilateralChart.resize(); });
+async function loadBilateral() {
+    var sequence = dashboardSequence;
+    var el = document.getElementById('bilateral-body');
+    if (!el) return;
+    renderLoading(el);
+    try {
+        var json = await fetchJSON('/api/bilateral?' + dashboardQuery({}));
+        if (sequence !== dashboardSequence) return;
+        hideLoading(el);
+        var d = json.data || {};
+        var dyn = (d.dynamic || {}).indicators || {};
+        var names = [], vals = [], missing = [];
+        Object.keys(dyn).forEach(function (k) {
+            var it = dyn[k] || {};
+            names.push(it.name_zh || k);
+            vals.push(it.value == null ? 0 : it.value);
+            if (it.value == null) missing.push(it.name_zh || k);
+        });
+        var html = '<div style="display:flex;gap:16px;flex-wrap:wrap;max-width:100%">';
+        html += '<div id="bilateral-radar" style="flex:1 1 320px;min-width:0;max-width:100%;height:300px"></div>';
+        html += '<div style="flex:1 1 300px;min-width:0;max-width:100%">';
+        var st = d.structure || {};
+        html += '<h4>贸易结构层（精编官方数据 · 不进评分）</h4>';
+        html += '<div style="overflow-x:auto;max-width:100%"><table style="border-collapse:collapse;width:100%;font-size:13px"><tr style="border-bottom:1px solid #ccc"><th style="text-align:left;padding:3px">期间</th><th>总额(亿$)</th><th>对缅出口</th><th>自缅进口</th><th>同比</th><th style="text-align:left">来源/置信</th></tr>';
+        (st.records || []).forEach(function (r) {
+            html += '<tr><td style="padding:3px">' + escapeHtml(r.period) + '</td><td style="text-align:center">' + (r.total != null ? r.total : '—') + '</td><td style="text-align:center">' + (r.china_export != null ? r.china_export : '—') + '</td><td style="text-align:center">' + (r.china_import != null ? r.china_import : '—') + '</td><td style="text-align:center">' + (r.yoy != null ? (r.yoy * 100).toFixed(1) + '%' : '—') + '</td><td style="font-size:11px">' + escapeHtml((r.source || '').slice(0, 22)) + ' · ' + escapeHtml(r.confidence || '') + '</td></tr>';
+        });
+        html += '</table></div>';
+        var ctx = st.context || {};
+        if (ctx.corridor) html += '<p class="muted-note" style="word-break:break-word">' + escapeHtml(ctx.corridor) + '</p>';
+        if (ctx.dependence_note) html += '<p class="muted-note" style="word-break:break-word">' + escapeHtml(ctx.dependence_note) + '</p>';
+        var pol = d.policy || {};
+        html += '<h4>政策监测时间线（窗口内 ' + (pol.count || 0) + ' 条）</h4>';
+        if ((pol.items || []).length === 0) {
+            html += '<p class="muted-note">窗口内暂无政策查询组新闻（查询组需代理；新接入源尚未采集到数据时为空，不代表无政策动态）。</p>';
+        } else {
+            (pol.items || []).slice(0, 8).forEach(function (it) {
+                html += '<p style="font-size:12px;margin:4px 0;word-break:break-word">' + escapeHtml(it.date) + ' [' + escapeHtml(it.source) + '] '
+                    + (it.url ? '<a href="' + escapeHtml(it.url) + '" target="_blank" rel="noopener">' + escapeHtml(it.title) + '</a>' : escapeHtml(it.title)) + '</p>';
+            });
+        }
+        html += '</div></div>';
+        html += '<p class="muted-note" style="word-break:break-word">' + escapeHtml(d.note || '')
+            + (missing.length ? ' 缺测维度：' + escapeHtml(missing.join('、')) + '（雷达图按0显示，非真实值）。' : '') + '</p>';
+        el.innerHTML = html;
+        if (typeof echarts !== 'undefined' && names.length) {
+            if (bilateralChart) bilateralChart.dispose();
+            bilateralChart = echarts.init(document.getElementById('bilateral-radar'));
+            bilateralChart.setOption({
+                title: { text: '双边风险画像（' + ((d.dynamic || {}).window_days || 30) + '天窗口）', left: 'center', textStyle: { fontSize: 13 } },
+                tooltip: {},
+                radar: { indicator: names.map(function (n) { return { name: n, max: 1 }; }), radius: '60%' },
+                series: [{ type: 'radar', data: [{ value: vals, name: '风险值[0,1]', areaStyle: { opacity: 0.25 } }] }]
+            });
+        }
+    } catch (e) {
+        if (sequence !== dashboardSequence) return;
+        hideLoading(el);
+        el.innerHTML = errBox(e.message);
     }
 }
 
