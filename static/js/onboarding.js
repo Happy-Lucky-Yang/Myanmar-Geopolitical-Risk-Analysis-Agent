@@ -283,14 +283,41 @@
     });
   }
 
-  /* 展开折叠面板：记下原始状态，指引结束后恢复 */
+  /* 展开目标外面所有收起的折叠面板：只展开最近一层不够，
+     像 / 页的筛选条整块装在 details.context-details 里，外层不展开就会
+     高亮到「看不见的元素」，看起来就是高亮框错位。 */
   const openedPanels = [];
   function revealStep(step) {
-    const details = step.$el.closest ? step.$el.closest('details') : null;
-    if (!details || details.open) return;
-    openedPanels.push(details);
-    details.open = true;
+    if (!step || !step.$el) return false;
+    const chain = [];
+    let node = step.$el.parentElement;
+    while (node && node !== document.body) {
+      if (node.tagName === 'DETAILS' && !node.open) chain.push(node);
+      node = node.parentElement;
+    }
+    if (!chain.length) return false;
+    chain.reverse().forEach(d => {           // 由外向内开，父级开了子级才有布局
+      if (openedPanels.indexOf(d) === -1) openedPanels.push(d);
+      d.open = true;
+    });
+    return true;
   }
+
+  /* 目标是否真的能被指给用户看：尺寸为 0、被 CSS 隐藏、或横向溢出屏幕的，
+     高亮框只会看起来错位，这时宁可不讲这一步。纵向溢出由 ensureVisible 滚动解决。 */
+  function stepIsVisible(el) {
+    if (!el || !el.isConnected) return false;
+    const r = el.getBoundingClientRect();
+    if (r.width < 8 || r.height < 8) return false;
+    if (r.left < -1 || r.right > window.innerWidth + 1) return false;
+    if (typeof el.checkVisibility === 'function') {
+      try {
+        if (!el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) return false;
+      } catch (e) { /* 老内核不支持参数，忽略 */ }
+    }
+    return true;
+  }
+
   function restorePanels() {
     while (openedPanels.length) {
       const d = openedPanels.pop();
@@ -450,32 +477,45 @@
   let active = null;      // 当前类别状态
   let queue = [];         // 本页待讲类别
   let onKey = null;
+  let sizeObserver = null; // 目标尺寸变化时（面板异步注入）重新对齐
 
-  function finishCategory(skipped) {
+  function finishCategory(reason) {
     const state = active;
     active = null;
     if (!state) return;
-    markSeen(state.category.key);
+    /* 目标本来就不可见（被裁剪或隐藏）不算「用户看过」，不写记录，下次再说 */
+    if (reason !== 'unusable') markSeen(state.category.key);
     restorePanels();
     if (ui) {
       ui.ring.style.display = 'none';
       ui.card.style.display = 'none';
     }
+    if (sizeObserver) { sizeObserver.disconnect(); sizeObserver = null; }
     if (onKey) { document.removeEventListener('keydown', onKey); onKey = null; }
     window.removeEventListener('resize', reposition);
     window.removeEventListener('scroll', reposition, true);
     if (queue.length) setTimeout(showPrompt, 220);
-    else if (skipped) { /* 用户主动跳过且没有后续，直接安静退出 */ }
   }
 
   function reposition() {
     if (active && active.steps[active.index]) place(active.steps[active.index]);
   }
 
+  /* 目标尺寸变化时重新对齐：筛选说明等面板是注入进来的，元素会被撑高 */
+  function watchTarget(el) {
+    if (typeof ResizeObserver !== 'function' || !el) return;
+    if (!sizeObserver) sizeObserver = new ResizeObserver(() => reposition());
+    sizeObserver.disconnect();
+    sizeObserver.observe(el);
+  }
+
   function render() {
     const { card } = ui;
     const state = active;
     const step = state.steps[state.index];
+    /* 高亮前先把外层折叠面板展开，否则测到的是「看不见的元素」 */
+    revealStep(step);
+    if (!stepIsVisible(step.$el)) return skipUnusableStep();
     card.querySelector('.mmr-guide-cat').textContent = state.category.label;
     card.querySelector('.mmr-guide-step').textContent =
       '第 ' + (state.index + 1) + ' / ' + state.steps.length + ' 步';
@@ -488,19 +528,44 @@
     card.style.display = 'block';
     ensureVisible(step.$el);
     place(step);
+    watchTarget(step.$el);
+    /* 面板、图表可能是异步注入的：布局被撑高/挤压后再量一次，别留一个错位的框 */
+    setTimeout(reposition, 250);
+    setTimeout(reposition, 700);
     next.focus({ preventScroll: true });
   }
 
-  function startCategory(category) {
-    const steps = collect(category);
-    if (!steps.length) return nextCategory();   // 无锚点不算「看过」，不写记录
+  /* 当前步骤的目标不可见（被裁剪 / 收敛成 0 尺寸）：跳到下一个可用步骤，
+     全部不可见就静默结束，且不写「已看」——那是页面状态问题，不是用户的选择。 */
+  function skipUnusableStep() {
+    const state = active;
+    if (!state) return;
+    while (state.index < state.steps.length - 1) {
+      state.index += 1;
+      const next = state.steps[state.index];
+      revealStep(next);
+      if (stepIsVisible(next.$el)) return render();
+    }
+    finishCategory('unusable');
+  }
+
+  async function startCategory(category) {
+    const raw = collect(category);
+    if (!raw.length) return nextCategory();     // 无可用锚点不算「看过」，不写记录
+    /* 图表、研究面板是懒加载的：先展开折叠祖先并等它长出尺寸，再决定哪几步可讲。
+       这样「第 n / m 步」从一开始就准确，也不会高亮到 0 高度的空容器。 */
+    await waitFor(() => {
+      raw.forEach(revealStep);
+      return raw.some(step => stepIsVisible(step.$el));
+    }, 1200, 120);
+    const steps = raw.filter(step => stepIsVisible(step.$el));
+    if (!steps.length) { restorePanels(); return nextCategory(); }
     buildUI();
     active = { category, steps, index: 0 };
-    revealStep(steps[0]);      // 第 1 步同样需要先展开折叠面板
     if (!onKey) {
       onKey = e => {
         if (!active) return;
-        if (e.key === 'Escape') { e.preventDefault(); finishCategory(true); }
+        if (e.key === 'Escape') { e.preventDefault(); finishCategory('skip'); }
         else if (e.key === 'ArrowRight' || e.key === 'Enter') { e.preventDefault(); advance(); }
         else if (e.key === 'ArrowLeft') { e.preventDefault(); retreat(); }
       };
@@ -510,14 +575,14 @@
     }
     ui.card.querySelector('[data-act="next"]').onclick = advance;
     ui.card.querySelector('[data-act="back"]').onclick = retreat;
-    ui.card.querySelector('[data-act="skip"]').onclick = () => finishCategory(true);
+    ui.card.querySelector('[data-act="skip"]').onclick = () => finishCategory('skip');
     render();
   }
 
   function advance() {
     if (!active) return;
     const step = active.steps[active.index];
-    if (active.index >= active.steps.length - 1) return finishCategory(false);
+    if (active.index >= active.steps.length - 1) return finishCategory('done');
     active.index += 1;
     revealStep(active.steps[active.index]);
     render();
@@ -615,17 +680,14 @@
     currentUser = user;
     mountReplay();
 
-    /* 等动态注入的面板出现（common.js 的「筛选说明」是 fetch 之后才插进来的） */
-    await waitFor(
-      () => document.querySelector('.view-options-panel, .filter-help, #home-risk-link, #graph-chart, .more-actions, #layer-panel'),
-      2500,
-      200
-    );
+    /* 「筛选说明」这类面板由 common.js 在 DOMContentLoaded 里动态注入，
+       而本脚本是 defer，可能先于它执行。所以先按「未看 + 本页适用」取候选，
+       等这些类别的锚点真正出现后再建队列，避免把「还没渲染」误判成「这页没有」。 */
+    const pending = CATEGORIES.filter(cat => !seen(cat.key) && onPath(location.pathname)(cat.paths, true));
+    if (!pending.length) return;
+    await waitFor(() => pending.some(cat => collect(cat).length), 3000, 120);
 
-    /* 队列只留本页真有锚点的类别，询问卡的条数和文案才会与实际一致 */
-    queue = CATEGORIES.filter(cat =>
-      !seen(cat.key) && onPath(location.pathname)(cat.paths, true) && collect(cat).length
-    );
+    queue = pending.filter(cat => collect(cat).length);
     if (!queue.length) return;
     nextCategory();
   }
