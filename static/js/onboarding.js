@@ -255,6 +255,17 @@
     } catch (e) { /* ignore */ }
   };
 
+  /* 演示账号每次登录都重来一遍：只清这个账号的「已看」记录，
+     不碰其他账号，也不碰非演示账号的浏览器数据。 */
+  const resetSeenFor = user => {
+    try {
+      const prefix = KEY_SEEN + user + ':';
+      Object.keys(localStorage)
+        .filter(k => k.indexOf(prefix) === 0)
+        .forEach(k => localStorage.removeItem(k));
+    } catch (e) { /* ignore */ }
+  };
+
   const onPath = path => (inPath, fallback) => {
     if (!inPath || !inPath.length) return true;
     return inPath.indexOf(path) !== -1;
@@ -665,7 +676,7 @@
     card.className = 'card';
     card.style.marginTop = '18px';
     card.innerHTML = '<h3>新手指引</h3>' +
-      '<p class="muted-note" style="margin:8px 0 14px">分类别的功能指引每个类别只会出现一次。想再走一遍，从这里重置。</p>' +
+      '<p class="muted-note" style="margin:8px 0 14px">演示账号每次登录都会重新讲一遍；同一类别在本次登录内只出现一次。也可以从这里立即重播。</p>' +
       '<button type="button" class="btn btn-secondary" id="mmr-guide-replay">重新播放全部指引</button>';
     main.append(card);
     card.querySelector('#mmr-guide-replay').onclick = () => {
@@ -682,6 +693,15 @@
 
     const user = await resolveDemoUser();
     if (!user) return;            // 非演示账号：不触发指引，也不渲染重播卡（避免空承诺）
+
+    /* 每次登录都重新走一遍：登录成功后第一次进入页面时，清掉该账号的已看记录。
+       只在带 pending 标记时清，所以同一会话内刷新页面不会重置、也不会反复打扰。 */
+    const justLoggedIn = sessionStorage.getItem(SS_PENDING);
+    if (justLoggedIn && justLoggedIn === user) {
+      resetSeenFor(user);
+      sessionStorage.removeItem(SS_PENDING);
+    }
+
     currentUser = user;
     mountReplay();
 
