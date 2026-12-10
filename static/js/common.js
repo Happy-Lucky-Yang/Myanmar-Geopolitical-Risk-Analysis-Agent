@@ -353,6 +353,37 @@ function setViewReport(snapshot) {
 }
 
 /* ---------- 筛选解释与选项列表（导航由模板 _nav.html 统一渲染） ---------- */
+/* 浮层默认右对齐（CSS 里 right:0），当「筛选说明」胶囊靠近左侧、或屏幕窄于浮层宽度时，
+   浮层会溢出屏幕边缘。这里在每次展开时按视口做一次横向夹取，正常位置不做任何改动。 */
+function clampPanelIntoViewport(help, panel) {
+    if (!help.open) return;
+    if (getComputedStyle(panel).position !== 'absolute') return;   // 侧栏内是 static，不需要夹取
+    panel.style.transform = '';
+    const margin = 8;
+    const rect = panel.getBoundingClientRect();
+    let shift = 0;
+    if (rect.left < margin) shift = margin - rect.left;
+    else if (rect.right > window.innerWidth - margin) shift = window.innerWidth - margin - rect.right;
+    if (shift) panel.style.transform = 'translateX(' + Math.round(shift) + 'px)';
+}
+
+function clampFilterHelpPanel(help, panel) {
+    const apply = () => clampPanelIntoViewport(help, panel);
+    panel.style.maxWidth = 'calc(100vw - 16px)';
+    panel.__clamp = apply;              // 引导展开面板后可同步调用，不必等异步 toggle
+    help.addEventListener('toggle', apply);
+    window.addEventListener('resize', apply);
+}
+
+/* 供 onboarding.js 在展开折叠面板后同步调用：toggle 事件是异步的，
+   等它触发再测量会把「夹取前」的溢出位置当成不可见。 */
+window.mmrClampFilterHelpPanels = function () {
+    document.querySelectorAll('.filter-help').forEach(function (node) {
+        const panel = node.querySelector('.filter-help-panel');
+        if (panel && panel.__clamp) panel.__clamp();
+    });
+};
+
 document.addEventListener('DOMContentLoaded', async function () {
     const container = document.querySelector('.view-filters') || document.querySelector('.map-sidebar');
     if (!container) return;
@@ -362,6 +393,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     panel.append(createEl('p', '', 'MMR=缅甸全国；省邦代码限定事件发生地。来源留空=全部；单来源不提供全国综合分。正式观测=真实资料计算的系列，不代表已人工验证；旧版历史仅作对照，演示不是真实数据。缺测不能解释为零风险。'));
     const link = createEl('a', '', '查看各模块的含义与边界 →'); link.href = '/guide'; panel.append(link);
     help.append(panel); container.append(help);
+    clampFilterHelpPanel(help, panel);
     try {
         const response = await fetchJSON('/api/view-options');
         if (!response.success) return;

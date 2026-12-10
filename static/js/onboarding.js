@@ -300,6 +300,11 @@
       if (openedPanels.indexOf(d) === -1) openedPanels.push(d);
       d.open = true;
     });
+    /* 「筛选说明」浮层展开时要做横向夹取，而 toggle 事件是异步的；
+       这里同步调一次，保证紧接着的可见性判断拿到的是夹取后的坐标。 */
+    if (typeof window.mmrClampFilterHelpPanels === 'function') {
+      try { window.mmrClampFilterHelpPanels(); } catch (e) { /* 夹取失败不影响指引 */ }
+    }
     return true;
   }
 
