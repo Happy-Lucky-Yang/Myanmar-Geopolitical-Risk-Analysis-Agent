@@ -76,6 +76,13 @@ from workspace_api import bp as workspace_blueprint
 app.register_blueprint(workspace_blueprint)
 from risk_api import bp as risk_blueprint
 app.register_blueprint(risk_blueprint)
+from utils.nav_groups import build as build_nav_groups
+
+
+@app.context_processor
+def inject_nav_groups():
+    """导航入口随产品开关变化；过滤放在 Python 侧，模板只负责渲染。"""
+    return {'nav_groups': build_nav_groups()}
 
 
 def enqueue_request(kind, payload):
