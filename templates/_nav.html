@@ -3,13 +3,7 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/tech.css') }}?v=tech-2">
 <script src="{{ url_for('static', filename='js/navigation.js') }}?v=dropdown-1" defer></script>
 <script src="{{ url_for('static', filename='js/telemetry.js') }}?v=tech-2" defer></script>
-{% set groups = [
-    ('态势总览', '/dashboard', [('/dashboard', '综合态势'), ('/dashboard/indicators', '风险与指标'), ('/dashboard/events', '事件与证据'), ('/dashboard/data', '数据状态')]),
-    ('时空分析', '/map', [(None, '地图与趋势'), ('/map', '风险地图'), ('/trend', '趋势分析'), ('/graph', '关系图谱'), (None, '统计与对照'), ('/spatial', '空间统计'), ('/multimodal', '多源对照'), ('/remote-sensing', '遥感影像')]),
-    ('分析工作台', '/', [('/', '文本分析'), ('/analysis/risk', '风险解读'), ('/workspace', '个人工作区')]),
-    ('研究资料', '/literature', [('/literature', '文献中心'), ('/research/methodology', '指标与计算方法'), ('/research/history', '历史背景')]),
-    ('帮助', '/guide', [('/guide', '使用说明')]),
-] %}
+{% set groups = nav_groups %}
 {% set icons = {
     '/dashboard':'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
     '/dashboard/indicators':'M4 20V10 M10 20V4 M16 20v-7 M22 20H2',

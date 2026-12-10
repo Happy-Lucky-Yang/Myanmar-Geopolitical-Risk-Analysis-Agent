@@ -76,4 +76,5 @@
 {% if view != 'methodology' %}<script src="{{ url_for('static',filename='js/dashboard.js') }}?v=research-2"></script>{% endif %}
 {% if view == 'indicators' %}<script src="{{ url_for('static',filename='js/risk_panels.js') }}?v=risk-6"></script>{% endif %}
 {% if view == 'risk' %}<script src="{{ url_for('static',filename='js/risk_explain.js') }}?v=explain-3"></script><script src="{{ url_for('static',filename='js/briefing.js') }}?v=brief-4"></script>{% endif %}
+{% include '_icp_footer.html' %}
 </body></html>
