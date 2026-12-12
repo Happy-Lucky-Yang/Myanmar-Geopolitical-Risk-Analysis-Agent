@@ -64,7 +64,7 @@ def test_viirs_series_rejects_bad_region():
 def test_gazetteer_file_contract():
     doc = json.loads((ROOT / 'data' / 'static' / 'gazetteer.json').read_text(encoding='utf-8'))
     entries = doc['entries']
-    assert doc['version'] == 'gazetteer-v1'
+    assert doc['version'] == 'gazetteer-v2'
     assert len(entries) == 78
     for e in entries:
         assert e['id'] and e['name_en'] and e['level'] in (1, 2)

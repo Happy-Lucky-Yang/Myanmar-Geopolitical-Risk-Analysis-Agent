@@ -1,7 +1,8 @@
 """生成地名库 data/static/gazetteer.json（GADM L1/L2 + 中英别名 + 现代拼写）。
 
 用途：新闻地名 geocoding（analyzer/news_geocoder.py）的反查词典。
-中文译名与现代拼写别名为机器整理初稿，标注 needs_review，供人工核查后转正。
+中文译名与现代拼写别名为机器整理初稿；县级中文译名已于 2026-12-02 经队友人工核查，
+更正结果见 REVIEWED_ZH_OVERRIDES（现代拼写别名仍未经人工核查）。
 只收录缅甸境内省级/县级地名；国家级地名（缅甸/中国/泰国等）由 geocoder 黑名单排除。
 """
 import json
@@ -43,6 +44,17 @@ L2_ZH_AND_MODERN = {
     'Thayetmyo': ('代德', ['Thayet']), 'Yamethin': ('耶梅丁', []),
     'Yangon-E': ('仰光', ['Yangon', 'Rangoon']), 'Yangon-N': ('仰光', ['Yangon', 'Rangoon']),
     'Yangon-S': ('仰光', ['Yangon', 'Rangoon']), 'Yangon-W': ('仰光', ['Yangon', 'Rangoon']),
+}
+
+# 人工核查结果（2026-12-02，队友核查《缅甸地名译名核查表_已核查.docx》）：
+# GADM 旧名 → (核定中文译名, 核查意见带来的补充别名)。
+# 旧译名保留为别名，避免已入库的历史新闻匹配回退。
+REVIEWED_ZH_OVERRIDES = {
+    'Maubin': ('马乌宾', []), 'Myoungmya': ('渺弥亚', []), 'Pharpon': ('壁磅', []),
+    'Thaton': ('直通', []), 'Mawleik': ('茂叻', []), 'Shwebo': ('瑞保', []),
+    'Tamu': ('达武', ['德穆']), 'Kunlong': ('滚弄', []), 'Loilen': ('垒林', []),
+    'Yamethin': ('央米丁', []), 'Pakokku': ('木各具', []), 'Thayetmyo': ('德耶谬', []),
+    'Kalemyo': ('卡莱', ['吉灵庙']),  # 核查意见：√（地图作吉灵庙）
 }
 
 # L1 中文简称（去行政后缀）
@@ -97,11 +109,18 @@ def _entry(feature, level):
         entry['needs_review'] = False
     else:
         zh, modern = L2_ZH_AND_MODERN.get(name_en, ('', []))
+        aliases.update(modern)
+        reviewed = REVIEWED_ZH_OVERRIDES.get(name_en)
+        if reviewed:
+            corrected, extra_aliases = reviewed
+            if zh and zh != corrected:
+                aliases.add(zh)
+            zh = corrected
+            aliases.update(extra_aliases)
         entry['name_zh'] = zh
         if zh:
             aliases.add(zh)
-        aliases.update(modern)
-        entry['needs_review'] = True  # 中文译名/现代拼写为机器整理初稿
+        entry['needs_review'] = False  # 63 条县级译名已人工核查；现代拼写别名仍为机器整理
     aliases.discard(name_en)
     entry['aliases'] = sorted(a for a in aliases if a)
     return entry
@@ -113,8 +132,13 @@ def main():
         entries.append(_entry(feat, 1))
     for feat in load_boundaries(2)['features']:
         entries.append(_entry(feat, 2))
-    doc = {'version': 'gazetteer-v1', 'source': 'GADM 4.1 (L1/L2) + 机器整理中英别名（待人工核查）',
+    doc = {'version': 'gazetteer-v2',
+           'source': 'GADM 4.1 (L1/L2) + 中英别名（县级中文译名已人工核查）',
            'note': '仅缅甸境内省级/县级；国家级地名由 news_geocoder 黑名单排除。坐标为行政区代表点。',
+           'review': {'reviewed_at': '2026-12-02', 'scope': '县级译名 63 条',
+                      'accepted': 51, 'corrected': 12,
+                      'basis': '缅甸地名译名核查表_已核查.docx（队友人工核查）',
+                      'note': '12 条更正项的旧译名保留为别名；现代拼写别名不在本次核查范围。'},
            'entries': entries}
     out = ROOT / 'data' / 'static' / 'gazetteer.json'
     out.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding='utf-8')

@@ -1,7 +1,15 @@
 {
- "version": "gazetteer-v1",
- "source": "GADM 4.1 (L1/L2) + 机器整理中英别名（待人工核查）",
+ "version": "gazetteer-v2",
+ "source": "GADM 4.1 (L1/L2) + 中英别名（县级中文译名已人工核查）",
  "note": "仅缅甸境内省级/县级；国家级地名由 news_geocoder 黑名单排除。坐标为行政区代表点。",
+ "review": {
+  "reviewed_at": "2026-12-02",
+  "scope": "县级译名 63 条",
+  "accepted": 51,
+  "corrected": 12,
+  "basis": "缅甸地名译名核查表_已核查.docx（队友人工核查）",
+  "note": "12 条更正项的旧译名保留为别名；现代拼写别名不在本次核查范围。"
+ },
  "entries": [
   {
    "id": "MMR.1_1",
@@ -244,7 +252,7 @@
    "lon": 94.655,
    "parent": "MMR.1_1",
    "name_zh": "勃生",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "Pathein",
     "勃生"
@@ -258,7 +266,7 @@
    "lon": 95.18046,
    "parent": "MMR.1_1",
    "name_zh": "兴实达",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "Henzada",
     "Hinthata",
@@ -272,14 +280,15 @@
    "lat": 17.0118,
    "lon": 95.52779,
    "parent": "MMR.1_1",
-   "name_zh": "茂宾",
-   "needs_review": true,
+   "name_zh": "马乌宾",
+   "needs_review": false,
    "aliases": [
     "Ma",
     "Ma-U-Pin",
     "Ma-oo-beng",
     "Manbin",
-    "茂宾"
+    "茂宾",
+    "马乌宾"
    ]
   },
   {
@@ -289,10 +298,11 @@
    "lat": 16.4631,
    "lon": 95.09604,
    "parent": "MMR.1_1",
-   "name_zh": "苗米亚",
-   "needs_review": true,
+   "name_zh": "渺弥亚",
+   "needs_review": false,
    "aliases": [
     "Myaungmya",
+    "渺弥亚",
     "苗米亚"
    ]
   },
@@ -303,10 +313,11 @@
    "lat": 16.1836,
    "lon": 95.55365,
    "parent": "MMR.1_1",
-   "name_zh": "帕蓬",
-   "needs_review": true,
+   "name_zh": "壁磅",
+   "needs_review": false,
    "aliases": [
     "Pyapon",
+    "壁磅",
     "帕蓬"
    ]
   },
@@ -318,7 +329,7 @@
    "lon": 96.63877,
    "parent": "MMR.2_1",
    "name_zh": "勃固",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "Bago",
     "勃固"
@@ -332,7 +343,7 @@
    "lon": 95.27836,
    "parent": "MMR.2_1",
    "name_zh": "卑谬",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "Prome",
     "Pye",
@@ -347,7 +358,7 @@
    "lon": 96.24501,
    "parent": "MMR.2_1",
    "name_zh": "东吁",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "Taungngu",
     "Toungoo",
@@ -362,7 +373,7 @@
    "lon": 95.77537,
    "parent": "MMR.2_1",
    "name_zh": "沙耶瓦底",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "Tharrawa",
     "Tharrawaddy",
@@ -379,7 +390,7 @@
    "lon": 93.35372,
    "parent": "MMR.3_1",
    "name_zh": "敏达",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "敏达"
    ]
@@ -392,7 +403,7 @@
    "lon": 93.68187,
    "parent": "MMR.3_1",
    "name_zh": "帕兰",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "Falam",
     "Hpalam",
@@ -407,7 +418,7 @@
    "lon": 97.18776,
    "parent": "MMR.4_1",
    "name_zh": "八莫",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "Bhamaw;Banmo",
     "Hsinkai",
@@ -422,7 +433,7 @@
    "lon": 97.29314,
    "parent": "MMR.4_1",
    "name_zh": "密支那",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "密支那"
    ]
@@ -435,7 +446,7 @@
    "lon": 97.8915,
    "parent": "MMR.4_1",
    "name_zh": "葡萄",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "FortHertz",
     "Kamde",
@@ -452,7 +463,7 @@
    "lon": 97.3455,
    "parent": "MMR.5_1",
    "name_zh": "包拉克",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "包拉克"
    ]
@@ -465,7 +476,7 @@
    "lon": 97.38698,
    "parent": "MMR.5_1",
    "name_zh": "垒固",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "Loi-kaw",
     "Luykau",
@@ -480,7 +491,7 @@
    "lon": 98.214,
    "parent": "MMR.6_1",
    "name_zh": "帕安",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "Hpa-An",
     "Pa-an",
@@ -497,7 +508,7 @@
    "lon": 97.43995,
    "parent": "MMR.6_1",
    "name_zh": "高加力",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "Kawkareit",
     "Kawkayeik",
@@ -513,7 +524,7 @@
    "lon": 98.48494,
    "parent": "MMR.6_1",
    "name_zh": "妙瓦底",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "Myawaddy",
     "妙瓦底"
@@ -527,7 +538,7 @@
    "lon": 95.32694,
    "parent": "MMR.7_1",
    "name_zh": "马圭",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "Magway",
     "Magwe",
@@ -543,7 +554,7 @@
    "lon": 94.50918,
    "parent": "MMR.7_1",
    "name_zh": "敏巫",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "敏巫"
    ]
@@ -555,13 +566,14 @@
    "lat": 21.7679,
    "lon": 94.84563,
    "parent": "MMR.7_1",
-   "name_zh": "帕科库",
-   "needs_review": true,
+   "name_zh": "木各具",
+   "needs_review": false,
    "aliases": [
     "Pagukku",
     "Pakkoku",
     "Pakoku",
-    "帕科库"
+    "帕科库",
+    "木各具"
    ]
   },
   {
@@ -571,13 +583,14 @@
    "lat": 19.3971,
    "lon": 95.14232,
    "parent": "MMR.7_1",
-   "name_zh": "代德",
-   "needs_review": true,
+   "name_zh": "德耶谬",
+   "needs_review": false,
    "aliases": [
     "Thayet",
     "Thayetm",
     "Thyatmyo",
-    "代德"
+    "代德",
+    "德耶谬"
    ]
   },
   {
@@ -588,7 +601,7 @@
    "lon": 96.15917,
    "parent": "MMR.8_1",
    "name_zh": "皎克西",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "皎克西"
    ]
@@ -601,7 +614,7 @@
    "lon": 96.40299,
    "parent": "MMR.8_1",
    "name_zh": "曼德勒",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "曼德勒"
    ]
@@ -614,7 +627,7 @@
    "lon": 96.03652,
    "parent": "MMR.8_1",
    "name_zh": "密铁拉",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "密铁拉"
    ]
@@ -627,7 +640,7 @@
    "lon": 95.31116,
    "parent": "MMR.8_1",
    "name_zh": "敏建",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "Myingan",
     "Myingyin",
@@ -642,7 +655,7 @@
    "lon": 96.31397,
    "parent": "MMR.8_1",
    "name_zh": "彬乌伦",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "Maymyo",
     "Meimyu",
@@ -658,11 +671,12 @@
    "lat": 19.9958,
    "lon": 96.07865,
    "parent": "MMR.8_1",
-   "name_zh": "耶梅丁",
-   "needs_review": true,
+   "name_zh": "央米丁",
+   "needs_review": false,
    "aliases": [
     "Yamethinn",
     "Yemathin",
+    "央米丁",
     "耶梅丁"
    ]
   },
@@ -674,7 +688,7 @@
    "lon": 97.78817,
    "parent": "MMR.9_1",
    "name_zh": "毛淡棉",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "Mawlamyaing",
     "Mawlemyine",
@@ -689,11 +703,12 @@
    "lat": 17.10625,
    "lon": 97.27371,
    "parent": "MMR.9_1",
-   "name_zh": "萨通",
-   "needs_review": true,
+   "name_zh": "直通",
+   "needs_review": false,
    "aliases": [
     "Tha-tun",
     "Thadon",
+    "直通",
     "萨通"
    ]
   },
@@ -705,7 +720,7 @@
    "lon": 96.09475,
    "parent": "MMR.10_1",
    "name_zh": "内比都",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "Nay Pyi Taw",
     "Naypyidaw",
@@ -720,7 +735,7 @@
    "lon": 92.66948,
    "parent": "MMR.11_1",
    "name_zh": "布迪当",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "Buthedaung",
     "Buthitaung",
@@ -735,7 +750,7 @@
    "lon": 94.04203,
    "parent": "MMR.11_1",
    "name_zh": "皎漂",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "Kyaukphyu",
     "Kyaukpyu",
@@ -750,7 +765,7 @@
    "lon": 92.35704,
    "parent": "MMR.11_1",
    "name_zh": "孟都",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "Maungdaw",
     "孟都"
@@ -764,7 +779,7 @@
    "lon": 93.47811,
    "parent": "MMR.11_1",
    "name_zh": "实兑",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "Akyab",
     "Sittway",
@@ -780,7 +795,7 @@
    "lon": 94.55748,
    "parent": "MMR.11_1",
    "name_zh": "丹兑",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "Arakan",
     "Sandoway",
@@ -797,7 +812,7 @@
    "lon": 95.56387,
    "parent": "MMR.12_1",
    "name_zh": "坎迪",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "Hamti",
     "Kamti",
@@ -814,12 +829,13 @@
    "lon": 94.42911,
    "parent": "MMR.12_1",
    "name_zh": "卡莱",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "Kalay",
     "Kale",
     "KaleMyo",
-    "卡莱"
+    "卡莱",
+    "吉灵庙"
    ]
   },
   {
@@ -830,7 +846,7 @@
    "lon": 95.89086,
    "parent": "MMR.12_1",
    "name_zh": "杰沙",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "杰沙"
    ]
@@ -842,11 +858,12 @@
    "lat": 23.93585,
    "lon": 94.63605,
    "parent": "MMR.12_1",
-   "name_zh": "毛莱",
-   "needs_review": true,
+   "name_zh": "茂叻",
+   "needs_review": false,
    "aliases": [
     "Mawlaik",
-    "毛莱"
+    "毛莱",
+    "茂叻"
    ]
   },
   {
@@ -857,7 +874,7 @@
    "lon": 94.95874,
    "parent": "MMR.12_1",
    "name_zh": "蒙育瓦",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "蒙育瓦"
    ]
@@ -870,7 +887,7 @@
    "lon": 95.70022,
    "parent": "MMR.12_1",
    "name_zh": "实皆",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "Sitkaing",
     "Sugaing",
@@ -884,9 +901,10 @@
    "lat": 23.0146,
    "lon": 95.45682,
    "parent": "MMR.12_1",
-   "name_zh": "瑞波",
-   "needs_review": true,
+   "name_zh": "瑞保",
+   "needs_review": false,
    "aliases": [
+    "瑞保",
     "瑞波"
    ]
   },
@@ -897,13 +915,15 @@
    "lat": 24.22125,
    "lon": 94.42314,
    "parent": "MMR.12_1",
-   "name_zh": "达木",
-   "needs_review": true,
+   "name_zh": "达武",
+   "needs_review": false,
    "aliases": [
     "Tama",
     "Tammu",
     "Tana",
-    "达木"
+    "德穆",
+    "达木",
+    "达武"
    ]
   },
   {
@@ -914,7 +934,7 @@
    "lon": 99.70595,
    "parent": "MMR.13_1",
    "name_zh": "景栋",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "Kengtong",
     "Kentung",
@@ -930,13 +950,14 @@
    "lat": 23.4027,
    "lon": 98.80106,
    "parent": "MMR.13_1",
-   "name_zh": "昆龙",
-   "needs_review": true,
+   "name_zh": "滚弄",
+   "needs_review": false,
    "aliases": [
     "Kunglon",
     "Kunlon",
     "KunlongFerry",
-    "昆龙"
+    "昆龙",
+    "滚弄"
    ]
   },
   {
@@ -947,7 +968,7 @@
    "lon": 97.04897,
    "parent": "MMR.13_1",
    "name_zh": "皎梅",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "皎梅"
    ]
@@ -960,7 +981,7 @@
    "lon": 98.5606,
    "parent": "MMR.13_1",
    "name_zh": "腊戍",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "Lashio",
     "腊戍"
@@ -974,7 +995,7 @@
    "lon": 98.55423,
    "parent": "MMR.13_1",
    "name_zh": "老街",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "Laukai",
     "Laukkai",
@@ -988,13 +1009,14 @@
    "lat": 20.8465,
    "lon": 97.95116,
    "parent": "MMR.13_1",
-   "name_zh": "莱林",
-   "needs_review": true,
+   "name_zh": "垒林",
+   "needs_review": false,
    "aliases": [
     "Laihka",
     "Loi-lem",
     "Loi-leng",
     "Loilem",
+    "垒林",
     "莱林"
    ]
   },
@@ -1006,7 +1028,7 @@
    "lon": 100.36426,
    "parent": "MMR.13_1",
    "name_zh": "孟帕亚",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "Maingbyat",
     "孟帕亚"
@@ -1020,7 +1042,7 @@
    "lon": 99.07903,
    "parent": "MMR.13_1",
    "name_zh": "孟萨",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "Maingsat",
     "MuangSat",
@@ -1035,7 +1057,7 @@
    "lon": 97.99362,
    "parent": "MMR.13_1",
    "name_zh": "木姐",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "Mu-se",
     "木姐"
@@ -1049,7 +1071,7 @@
    "lon": 99.91655,
    "parent": "MMR.13_1",
    "name_zh": "大其力",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "Tachileik",
     "Tachilek",
@@ -1066,7 +1088,7 @@
    "lon": 97.0155,
    "parent": "MMR.13_1",
    "name_zh": "东枝",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "Taunggyi",
     "东枝"
@@ -1080,7 +1102,7 @@
    "lon": 98.44757,
    "parent": "MMR.14_1",
    "name_zh": "土瓦",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "Daewi",
     "Htawei",
@@ -1097,7 +1119,7 @@
    "lon": 98.87447,
    "parent": "MMR.14_1",
    "name_zh": "高当",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "Ka",
     "KauSaung",
@@ -1114,7 +1136,7 @@
    "lon": 99.04992,
    "parent": "MMR.14_1",
    "name_zh": "丹老",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "Myeik",
     "丹老"
@@ -1128,7 +1150,7 @@
    "lon": 96.07913,
    "parent": "MMR.15_1",
    "name_zh": "仰光",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "Rangoon",
     "Yangon",
@@ -1144,7 +1166,7 @@
    "lon": 96.00194,
    "parent": "MMR.15_1",
    "name_zh": "仰光",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "Rangoon",
     "Yangon",
@@ -1160,7 +1182,7 @@
    "lon": 96.48236,
    "parent": "MMR.15_1",
    "name_zh": "仰光",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "Rangoon",
     "Yangon",
@@ -1176,7 +1198,7 @@
    "lon": 96.16496,
    "parent": "MMR.15_1",
    "name_zh": "仰光",
-   "needs_review": true,
+   "needs_review": false,
    "aliases": [
     "Rangoon",
     "Yangon",

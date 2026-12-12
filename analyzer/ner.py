@@ -4,8 +4,11 @@ analyzer.ner - 命名实体识别模块
 提取地名、组织名、人名等实体，输出统一格式
 """
 import re
+import json
+import os
 import logging
 import threading
+from pathlib import Path
 from typing import Dict, List
 
 logger = logging.getLogger(__name__)
@@ -106,6 +109,115 @@ JIEBA_GEO_DICT = [
 ]
 _jieba_dict_loaded = False
 
+# 无监督角色词典（由 scripts/build_role_lexicon.py 从「无标注」正文学出）：
+# JIEBA_GEO_DICT 是人工精选的小表（人名仅十个），语料里的「吴哥哥伦」「缅甸国家人权委员会」
+# 一类根本不在表内，这是 persons F1 0.119 / organizations 0.170 的直接原因。
+# 只取机构与人名两类：地名交给已审 gazetteer 体系，未核的县区串会影响地图落点。
+ROLE_LEXICON_PATH = Path(__file__).resolve().parent.parent / 'data' / 'static' / 'role_lexicon.json'
+_role_lexicon_cache = None
+_role_lexicon_lock = threading.Lock()
+
+
+def _load_role_lexicon() -> Dict[str, tuple]:
+    """懒加载角色词典；文件缺失或损坏时返回空表，不影响原有行为。"""
+    global _role_lexicon_cache
+    if _role_lexicon_cache is not None:
+        return _role_lexicon_cache
+    with _role_lexicon_lock:
+        if _role_lexicon_cache is None:
+            loaded = {'nt': (), 'nr': ()}
+            try:
+                if ROLE_LEXICON_PATH.exists():
+                    raw = json.loads(ROLE_LEXICON_PATH.read_text(encoding='utf-8'))
+                    # 长词优先，避免短词先命中后把长串切碎
+                    loaded = {
+                        'nt': tuple(sorted(raw.get('organizations') or [], key=len, reverse=True)),
+                        'nr': tuple(sorted(raw.get('persons') or [], key=len, reverse=True)),
+                    }
+            except Exception as exc:
+                logger.warning('[NER] 角色词典不可用，退回内置词典: %s', type(exc).__name__)
+            _role_lexicon_cache = loaded
+    return _role_lexicon_cache
+
+
+def role_lexicon_size() -> Dict[str, int]:
+    lex = _load_role_lexicon()
+    return {'organizations': len(lex['nt']), 'persons': len(lex['nr'])}
+
+
+# 运行时构词规则：静态词典只收得到高频写法，而报道里的机构名长尾极多（“缅甸国家人权委员会”
+# “若开民族军”），人工标注又是自由圈选，只靠词典召回上不去（批次1 中文稿 P 0.847 / R 0.394，
+# 精确率有足够余量换召回）。这里按「专名 + 强机构后缀」匹配，并且只收多字后缀，
+# 避免“英文版报”“媒体上也曾报”这类半句碎片被当成机构。
+ZH_ORG_SUFFIXES = (
+    '委员会', '代表大会', '政府', '联盟', '同盟', '阵线', '组织', '机构', '协会', '商会',
+    '联合会', '基金会', '研究所', '研究院', '学院', '大学', '医院', '银行', '公司', '集团',
+    '电视台', '电台', '报社', '通讯社', '杂志社', '日报', '周刊', '办公室', '办事处',
+    '代表处', '秘书处', '工作组', '指挥部', '司令部', '军区', '海关', '交易所',
+    '防卫军', '独立军', '同盟军', '民族军', '警察部队', '武装部队', '部队',
+    '大使馆', '领事馆', '法院', '检察院', '救援中心', '发展署', '规划署',
+    # 部委类：单字「部」会把“内部/部分/部署”一起吃进来，只收明确的多字部委后缀
+    '事务部', '能源部', '农业部', '教育部', '卫生部', '外交部', '商务部', '劳工部',
+    '移民部', '内政部', '财政部', '国防部', '运输部', '合作部', '宣传队', '救国政府',
+    '临时政府', '执行委员会', '中央银行', '选举委员会', '民族联盟', '独立组织',
+)
+ZH_RULE_BAD = set('的了在了是为将已年月日这那等有被从对并之等我你他她它'
+                  '该其此每各仍再又便且约超下至由归于不没很更最也都还只就把让使')
+# 连词出现在机构名内部是合法的（“农业、畜牧与灌溉部”），但开头一定是吃到了上半句
+ZH_RULE_LEAD = set('与和及或把被从其这那该各')
+ZH_RULE_BAD_STARTS = ('报道', '媒体', '目前', '相关', '接近', '其中', '据悉', '同时', '另外',
+                      '此外', '上述', '以下', '英文版', '中文版', '日报', '本报', '据',
+                      '该', '各', '每', '本', '其', '此', '同', '约', '包', '占', '全')
+_ZH_ORG_PAT = re.compile(r'[%s]{2,12}?(?:%s)' % (
+    '\u4e00-\u9fff', '|'.join(sorted(ZH_ORG_SUFFIXES, key=len, reverse=True))))
+# 缅文人名音译常带吴/杜敬称。不能用「后面不是汉字」作约束，因为正文里名字
+# 往往直接接中文动词（“吴哥哥伦表示”）；改成要求右侧是标点、括注或言语动词。
+ZH_PERSON_VERBS = ('表示', '称', '说', '指出', '强调', '介绍', '透露', '宣布', '会见', '会晤',
+                   '出席', '参加', '访问', '抵达', '前往', '当选', '任命', '就任', '回应',
+                   '认为', '谈到', '说道', '承诺', '要求', '呼吁', '表示欢迎')
+_ZH_PERSON_PAT = re.compile(
+    r'[吴杜]([%s]{2,4})(?=[，。、：；！？\s（(]|%s)' % (
+        '\u4e00-\u9fff', '|'.join(ZH_PERSON_VERBS)))
+
+
+def _zh_rules_enabled() -> bool:
+    """构词规则开关：默认开。设 NER_ZH_RULES=false 可回到仅词典行为，
+    便于 A/B 对比与出问题时快速回退。"""
+    val = (os.environ.get('NER_ZH_RULES') or '').strip().lower()
+    return val not in ('0', 'false', 'no', 'off')
+
+
+def extract_zh_org_rules(text: str, existing) -> List[str]:
+    """按后缀规则补机构名；已被更长实体包含的不再输出。"""
+    out = []
+    for m in _ZH_ORG_PAT.finditer(text or ''):
+        cand = m.group(0)
+        if not 4 <= len(cand) <= 18:
+            continue
+        if any(ch in ZH_RULE_BAD for ch in cand):
+            continue
+        if cand[0] in ZH_RULE_LEAD or cand.startswith(ZH_RULE_BAD_STARTS):
+            continue
+        if any(cand in e for e in existing):
+            continue
+        out.append(cand)
+    return out
+
+
+def extract_zh_person_rules(text: str, existing) -> List[str]:
+    """按「吴/杜 + 2~4 字 + 标点或言语动词」补人名，同时输出带与不带敬称两种写法。"""
+    out = []
+    for m in _ZH_PERSON_PAT.finditer(text or ''):
+        bare = m.group(1)
+        if any(ch in ZH_RULE_BAD for ch in bare):
+            continue
+        if any(bare in e for e in existing):
+            continue
+        honor = m.group(0)
+        out.append(bare)
+        out.append(honor)          # 比对层 canonical 会把两种写法归一到同一人
+    return out
+
 
 def _ensure_jieba_dict():
     """向 jieba 注入缅甸地缘词典（仅一次）"""
@@ -120,11 +232,61 @@ EVENT_KEYWORDS_ZH = [
     "政变", "选举", "抗议", "暴动", "难民", "停火", "和谈",
     "贸易", "投资", "管道", "港口", "铁路", "经济走廊"
 ]
-EVENT_KEYWORDS_EN = [
-    "conflict", "attack", "airstrike", "ceasefire", "sanction",
-    "coup", "election", "protest", "refugee", "trade", "investment",
-    "pipeline", "port", "railway", "economic corridor"
+
+# 21 个事件概念的英文表层形式。英文报道也归一到同一套中文规范词输出：
+# 金标准与下游统计共用一张事件词表，避免同一件事因报道语种不同而落到两个桶。
+# 早先的英文词表只覆盖 15 个概念（无“战斗/武装/交火/爆炸/暴动/和谈”对应词），
+# 导致英文稿里近半事件标注在词表内无处可匹。
+EVENT_KEYWORD_GROUPS = [
+    ("冲突", ["conflict", "conflicts"]),
+    ("战斗", ["battle", "battles", "fighting", "combat"]),
+    ("空袭", ["airstrike", "airstrikes", "air strike", "air strikes",
+             "air raid", "air raids", "aerial bombardment"]),
+    ("武装", ["armed", "arms", "armed forces", "insurgent", "insurgents"]),
+    ("交火", ["clash", "clashes", "gunfight", "gunfighting", "firefight",
+             "exchange of fire", "crossfire"]),
+    ("爆炸", ["explosion", "explosions", "blast", "blasts", "bombing",
+             "bombings", "bomb attack"]),
+    ("袭击", ["attack", "attacks", "assault", "assaults", "raid", "raids",
+             "ambush", "ambushes"]),
+    ("制裁", ["sanction", "sanctions", "embargo"]),
+    ("政变", ["coup", "coups", "seizure of power", "junta takeover"]),
+    ("选举", ["election", "elections", "general election", "voting", "poll", "polls"]),
+    ("抗议", ["protest", "protests", "demonstration", "demonstrations",
+             "rally", "rallies", "march"]),
+    ("暴动", ["riot", "riots", "uprising", "uprisings", "insurgency", "mutiny"]),
+    ("难民", ["refugee", "refugees", "displaced", "displacement", "asylum seekers"]),
+    ("停火", ["ceasefire", "truce", "cessation of hostilities", "moratorium"]),
+    ("和谈", ["peace talk", "peace talks", "peace negotiation", "peace negotiations",
+             "peace process", "peace dialogue", "peace framework", "peace plan"]),
+    ("贸易", ["trade", "commerce", "export", "exports", "import", "imports"]),
+    ("投资", ["investment", "investments", "invest", "investor", "investors"]),
+    ("管道", ["pipeline", "pipelines", "gas pipeline"]),
+    ("港口", ["port", "ports", "seaport", "seaports", "harbor", "harbour", "deep-sea port"]),
+    ("铁路", ["railway", "railways", "railroad", "rail link", "railway line",
+             "train service"]),
+    ("经济走廊", ["economic corridor", "economic corridors"]),
 ]
+
+# 保留旧名（外部脚本/测试从这里取英文表层形式清单）：现覆盖全部 21 个概念
+EVENT_KEYWORDS_EN = [en for _zh, forms in EVENT_KEYWORD_GROUPS for en in forms]
+
+
+def _en_event_patterns():
+    """编译英文事件词的词边界正则。
+
+    原来的 `kw in text` 子串匹配会让 "port" 命中 "important/support/export"，
+    "raid" 命中 "upraid" 类假阳性，所以英文侧统一改成前后不接字母的数字字母边界。
+    """
+    out = []
+    for zh, forms in EVENT_KEYWORD_GROUPS:
+        pats = [re.compile(r"(?<![a-z0-9])" + re.escape(f.lower()) + r"(?![a-z0-9])")
+                for f in forms]
+        out.append((zh, pats))
+    return out
+
+
+_EN_EVENT_PATTERNS = _en_event_patterns()
 
 
 class NERExtractor:
@@ -301,7 +463,7 @@ class NERExtractor:
         return entities
 
     def _extract_zh_regex(self, text: str) -> Dict[str, List[str]]:
-        """中文 NER 最后回退：词典正则匹配"""
+        """中文 NER 最后回退：内置领域词典 + 无监督角色词典的字面匹配"""
         entities = {"locations": [], "organizations": [], "persons": []}
         for word, flag in JIEBA_GEO_DICT:
             if word in text:
@@ -311,6 +473,21 @@ class NERExtractor:
                     entities["organizations"].append(word)
                 elif flag == "nr":
                     entities["persons"].append(word)
+        lex = _load_role_lexicon()
+        for flag, key in (("nt", "organizations"), ("nr", "persons")):
+            for word in lex.get(flag, ()):
+                if word[0] not in text:      # 首字剪枝，避免全表逐词扫描
+                    continue
+                if word in text:
+                    entities[key].append(word)
+        # 静态词典只盖高频写法，长尾靠构词规则补召回
+        if _zh_rules_enabled():
+            entities["organizations"].extend(
+                extract_zh_org_rules(text, entities["organizations"]))
+            entities["persons"].extend(
+                extract_zh_person_rules(text, entities["persons"]))
+        for key in entities:
+            entities[key] = list(dict.fromkeys(entities[key]))
         return entities
 
     def _extract_en(self, text: str) -> Dict[str, List[str]]:
@@ -339,15 +516,15 @@ class NERExtractor:
         return entities
 
     def _extract_events(self, text: str, lang: str) -> List[str]:
-        """从文本中提取事件关键词"""
-        keywords = EVENT_KEYWORDS_ZH if lang == "zh" else EVENT_KEYWORDS_EN
-        text_lower = text.lower() if lang == "en" else text
+        """从文本中提取事件关键词（中英文统一输出 21 个中文规范词）"""
+        if lang == "zh":
+            return [kw for kw in EVENT_KEYWORDS_ZH if kw in text]
 
+        text_lower = text.lower()
         found = []
-        for kw in keywords:
-            if kw in text_lower:
-                found.append(kw)
-
+        for zh, patterns in _EN_EVENT_PATTERNS:
+            if any(p.search(text_lower) for p in patterns):
+                found.append(zh)
         return found
 
     def extract_batch(self, texts: List[str]) -> List[Dict[str, List[str]]]:

@@ -1,0 +1,88 @@
+{
+  "sealed_at": "2026-12-11T17:29:04.656397+00:00",
+  "note": "批次2（56条）为留出池候选；批次1（76条/42组）永久锁定为校准集。",
+  "files": [
+    {
+      "name": "批次2候选语料_20261211.json",
+      "live_path": "<外部目录>/批次2候选语料_20261211.json",
+      "role": "holdout_pool",
+      "sha256": "099d283ccdf390a072776fb94cc6a78befbc7c95826154647790372dba234eb9",
+      "records": 56
+    },
+    {
+      "name": "ner标注_批次1_增强版.json",
+      "live_path": "<外部目录>/ner标注_批次1_增强版.json",
+      "role": "calibration",
+      "sha256": "2ab27bfeaa2f2f803d0a572df80470645b7223fe321689448c4ba39ba1c27988",
+      "records": 76
+    }
+  ],
+  "partition": {
+    "status": "pending_pool",
+    "reason": "留出池文件尚无人工标注（entities 全空），返标后重跑 seal 即可划分",
+    "seed": "42",
+    "assignment_sha256": null,
+    "total_records": 56,
+    "groups": 0,
+    "holdout_groups": [],
+    "holdout_records": 0,
+    "holdout_unique_texts": 0,
+    "calibration_records": 0,
+    "threshold_met": false
+  },
+  "calibration": {
+    "groups": [
+      "B1-007",
+      "B1-008",
+      "B1-011",
+      "B1-017",
+      "B1-026",
+      "B1-030",
+      "B1-031",
+      "B1-033",
+      "B1-034",
+      "B1-035",
+      "B1-036",
+      "B1-037",
+      "B1-038",
+      "B1-039",
+      "B1-041",
+      "B1-044",
+      "B1-045",
+      "B1-046",
+      "B1-047",
+      "B1-049",
+      "B1-050",
+      "B1-064",
+      "B1-065",
+      "B1-066",
+      "B1-067",
+      "B1-068",
+      "B1-069",
+      "B1-071",
+      "B1-072",
+      "B1-075",
+      "G01",
+      "G02",
+      "G03",
+      "G04",
+      "G05",
+      "G06",
+      "G07",
+      "G08",
+      "G09",
+      "G10",
+      "G11",
+      "G12"
+    ],
+    "texts": 76,
+    "dropped_from_pool": 0,
+    "excluded_groups": []
+  },
+  "rule": "留出池 = --gold 里的标注，剔除 --calibration-gold 已用过的组与正文后，按 event_group_id + seed 取 1/5 组作为留出集；切分规则与 scripts/evaluate_acceptance.py::grouped_partition 同源，封存后这些组不得用于调词典、改词表或调参数。",
+  "forbidden_actions": [
+    "向 analyzer/ner.py 词典补这些组的实体",
+    "修改 sealed/ 下的正文或实体",
+    "把 calibration 文件的组再放回留出池"
+  ]
+}

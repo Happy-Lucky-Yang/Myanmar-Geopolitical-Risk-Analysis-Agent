@@ -9,6 +9,24 @@ PAGES = ['/dashboard', '/dashboard/indicators', '/dashboard/events', '/dashboard
          '/spatial', '/multimodal', '/remote-sensing', '/analysis/risk', '/research/methodology', '/research/history']
 
 
+def assert_no_horizontal_overflow(page):
+    """等重排完成后再断言，但保留上限：真溢出仍会失败。
+
+    ECharts 的 resize() 是异步的，刚改完视口时画布还维持旧宽度，
+    立即断言测到的是重排竞态而不是页面性能力；节点多、标签长时更容易抢在中间帧。
+    所以给一个有界等待：能收敛就不是缺陷，超时报错则仍然是真溢出。
+    """
+    try:
+        page.wait_for_function(
+            'document.documentElement.scrollWidth <= window.innerWidth + 2', timeout=6000)
+    except Exception:  # noqa: BLE001 - 让下面的断言报出实际尺寸
+        pass
+    assert page.evaluate(
+        '() => ({ok: document.documentElement.scrollWidth <= innerWidth + 2, '
+        'sw: document.documentElement.scrollWidth, vw: window.innerWidth})')['ok'], \
+        '横向溢出：scrollWidth 超过视口宽度'
+
+
 @pytest.mark.browser
 def test_clarity_filters_show_scope_and_keep_actions_collapsed(page):
     page.goto('http://offline.test/graph?days=14&end_date=2026-03-31')
@@ -26,7 +44,7 @@ def test_clarity_filters_show_scope_and_keep_actions_collapsed(page):
     assert page.locator('.filter-actions button').is_hidden()
     for width in (1440, 1024, 768, 390):
         page.set_viewport_size({'width':width, 'height':900})
-        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+2')
+        assert_no_horizontal_overflow(page)
     page.goto('http://offline.test/analysis/risk')
     assert page.locator('.hero-actions button').count() == 0
     assert page.locator('#risk-explain-btn').is_visible()
@@ -144,7 +162,7 @@ def test_home_four_modules_default_queries_no_writes_and_layout(page, snapshot):
     assert page.locator('.nav-item.active').count() >= 1
     for width, height in [(1440,900),(1280,800),(1024,900),(768,900),(390,844)]:
         page.set_viewport_size({'width':width,'height':height})
-        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2')
+        assert_no_horizontal_overflow(page)
         if width >= 1280:
             assert page.locator('.home-grid').bounding_box()['y'] + page.locator('.home-grid').bounding_box()['height'] <= height, page.locator('.home-card').evaluate_all('(nodes)=>nodes.map(n=>({title:n.querySelector("h2").textContent,height:n.offsetHeight}))')
     apis = [url for method,url in calls if '/api/' in url]

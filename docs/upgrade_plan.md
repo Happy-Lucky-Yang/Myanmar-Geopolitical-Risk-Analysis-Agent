@@ -204,7 +204,7 @@ L2 县 63 个 / L3 镇区 286 个）；加载器 `data/admin_boundaries.py` 已�
 
 地图稀疏归因实测（GDELT 坐标完整率 99.7%，稀疏主因是 2529 条爬取新闻无结构化坐标不上图）后，
 新增保守 geocoding 管线：`scripts/build_gazetteer.py` 生成 GADM L1/L2 地名库（78 条，中英别名+
-现代拼写，L2 中文译名标 needs_review）；`analyzer/news_geocoder.py` 只消费 NER locations，
+现代拼写；L2 中文译名已于 2026-12-02 人工核查，升级为 `gazetteer-v2`，12 条更正项的旧译名保留为别名）；`analyzer/news_geocoder.py` 只消费 NER locations，
 国家级黑名单不落点、多地名歧义不落点、唯一命中才落点；`GET /api/map/news_points` +
 地图页独立实验图层（默认关，紫色区分 GDELT）。实测 30 天窗口 620 条新闻落点 62、
 歧义不落 21、国家级不落 323。语义：“新闻提及地点”不是事件发生地。

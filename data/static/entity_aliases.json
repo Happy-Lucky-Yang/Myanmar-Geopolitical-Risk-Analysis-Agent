@@ -1,0 +1,2847 @@
+{
+ "version": "entity-alias-v2",
+ "built_at": "2026-12-12",
+ "source": "gazetteer + unlabeled corpus parentheticals + curated attested pairs",
+ "note": "用于中英文金标准与系统输出的同义归一，仅供评测比对与统计聚合；学习语料已按正文指纹剔除队友交过的标注与批次2 候选正文，不读任何标注标签，避免把待评分样本烘进词典后同批打分的泄漏。curated 条目 needs_review=true，请文科同学按权威译名复核。",
+ "exclusion": {
+  "annotation_fingerprints": 304,
+  "docs_skipped": 149,
+  "files": [
+   "ner_gold_batch1.json",
+   "ner标注_批次1_增强版.json",
+   "ner标注_样例_事件1.json",
+   "历史事件_批次1_已入库.json",
+   "批次2候选语料_20261210.json",
+   "批次2候选语料_20261211.json",
+   "标注模板_批次2_20261210.json",
+   "标注模板_批次2_20261211.json"
+  ]
+ },
+ "stats": {
+  "gazetteer": 78,
+  "corpus_pairs": 95,
+  "curated_kept": 52,
+  "curated_dropped": [
+   "敏瑞/Myint Swe(zh=0,en=0)",
+   "叶温乌/Ye Win Aung(zh=0,en=0)",
+   "丹瑞/Senior General Than Shwe(zh=0,en=0)"
+  ],
+  "groups": 186,
+  "by_field": {
+   "locations": 166,
+   "organizations": 15,
+   "persons": 5
+  }
+ },
+ "groups": [
+  {
+   "zh": "东吁",
+   "en": [
+    "Taungoo",
+    "Taungngu",
+    "Toungoo"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus",
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "东枝",
+   "en": [
+    "Taunggye",
+    "Taunggyi"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "丹兑",
+   "en": [
+    "Thandwe",
+    "Arakan",
+    "Sandoway",
+    "Thandw",
+    "Thantwe"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "丹老",
+   "en": [
+    "Mergui",
+    "Myeik"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "代德",
+   "en": [
+    "Thayetmyo"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "仰光",
+   "en": [
+    "Yangon",
+    "Yangon-E",
+    "Rangoon",
+    "YangonEast",
+    "Yangon-N",
+    "YangonNorth",
+    "Yangon-S",
+    "YangonSouth",
+    "Yangon-W",
+    "YangonWest"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "curated",
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": true
+  },
+  {
+   "zh": "仰光省",
+   "en": [
+    "Yangon",
+    "Rangoon",
+    "Rangum",
+    "Rangun",
+    "Rang£n"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "伊洛瓦底",
+   "en": [
+    "Ayeyarwady"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "伊洛瓦底省",
+   "en": [
+    "Ayeyarwady",
+    "Ayeyarwaddy",
+    "Ayeyawady",
+    "Irrawaddy"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "克伦",
+   "en": [
+    "Kayin"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "克伦邦",
+   "en": [
+    "Kayin",
+    "Karen",
+    "Karin",
+    "Kawthoolei",
+    "Kawthulei"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "克耶",
+   "en": [
+    "Kayah"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "克耶邦",
+   "en": [
+    "Kayah",
+    "Karenni"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "克钦",
+   "en": [
+    "Kachin"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "克钦邦",
+   "en": [
+    "Kachin",
+    "JingphawMungdaw",
+    "Kachin State"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "curated",
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": true
+  },
+  {
+   "zh": "八莫",
+   "en": [
+    "Bhamo",
+    "Bhamaw;Banmo",
+    "Hsinkai"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "兴实达",
+   "en": [
+    "Hinthada",
+    "Henzada",
+    "Hinthata"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "内比都",
+   "en": [
+    "Naypyitaw",
+    "NayPyiTaw",
+    "Naypyidaw",
+    "Nay Pyi Taw"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "curated",
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": true
+  },
+  {
+   "zh": "勃固",
+   "en": [
+    "Bago",
+    "Pegu"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "勃固省",
+   "en": [
+    "Bago",
+    "Pegu",
+    "Pégou"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "勃生",
+   "en": [
+    "Bassein",
+    "Pathein"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus",
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "包拉克",
+   "en": [
+    "Bawlake"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "卑谬",
+   "en": [
+    "Pyay",
+    "Prome",
+    "Pye",
+    "Pyay-myo"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus",
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "卡莱",
+   "en": [
+    "Kalemyo",
+    "Kalay",
+    "Kale",
+    "KaleMyo"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "吉灵庙",
+   "en": [
+    "Kalemyo"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "土瓦",
+   "en": [
+    "Dawei",
+    "Daewi",
+    "Htawei",
+    "Tavoi",
+    "Tavoy"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus",
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "坎迪",
+   "en": [
+    "Hkamti",
+    "Hamti",
+    "Kamti",
+    "Kanti",
+    "SingkalingHkamti"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "垒固",
+   "en": [
+    "Loikaw",
+    "Loi-kaw",
+    "Luykau"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "垒林",
+   "en": [
+    "Loilen",
+    "Laihka",
+    "Loi-lem",
+    "Loi-leng",
+    "Loilem"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "壁磅",
+   "en": [
+    "Pharpon",
+    "Pyapon"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "大其力",
+   "en": [
+    "Tarchilaik",
+    "Tachileik",
+    "Tachilek",
+    "ThaChale",
+    "ThaChiLek"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "央米丁",
+   "en": [
+    "Yamethin",
+    "Yamethinn",
+    "Yemathin"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "妙瓦底",
+   "en": [
+    "Myawady",
+    "Myawaddy",
+    "Myawadi"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "curated",
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": true
+  },
+  {
+   "zh": "孟帕亚",
+   "en": [
+    "Mongphat",
+    "Maingbyat"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "孟萨",
+   "en": [
+    "Mongsat",
+    "Maingsat",
+    "MuangSat"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "孟邦",
+   "en": [
+    "Mon",
+    "Mun"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "孟都",
+   "en": [
+    "Maungtaw",
+    "Maungdaw"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "实兑",
+   "en": [
+    "Sittwe",
+    "Akyab",
+    "Sittway",
+    "Sitwe"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "实皆",
+   "en": [
+    "Sagaing",
+    "Sitkaing",
+    "Sugaing"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "实皆省",
+   "en": [
+    "Sagaing"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "密支那",
+   "en": [
+    "Myitkyina"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "密铁拉",
+   "en": [
+    "Meiktila"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus",
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "布迪当",
+   "en": [
+    "Buthidaung",
+    "Buthedaung",
+    "Buthitaung"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "帕兰",
+   "en": [
+    "Palam",
+    "Falam",
+    "Hpalam"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "帕安",
+   "en": [
+    "Hpa-an",
+    "Hpa-An",
+    "Pa-an",
+    "Paan",
+    "Pha-An"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "帕科库",
+   "en": [
+    "Pakokku",
+    "Pa-kok-ku"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus",
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "帕蓬",
+   "en": [
+    "Pharpon"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "彬乌伦",
+   "en": [
+    "Pyin-Oo-Lwin",
+    "Maymyo",
+    "Meimyu",
+    "Pyin Oo Lwin",
+    "PyinULwin"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "德林达依",
+   "en": [
+    "Tanintharyi"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "德林达依省",
+   "en": [
+    "Tanintharyi",
+    "Tenasserim",
+    "Thanintharyi"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "德穆",
+   "en": [
+    "Tamu"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "德耶谬",
+   "en": [
+    "Thayetmyo",
+    "Thayet",
+    "Thayetm",
+    "Thyatmyo"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "掸邦",
+   "en": [
+    "Shan",
+    "Shan State"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "curated",
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": true
+  },
+  {
+   "zh": "敏巫",
+   "en": [
+    "Minbu"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus",
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "敏建",
+   "en": [
+    "Myingyan",
+    "Myingan",
+    "Myingyin"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "敏达",
+   "en": [
+    "Mindat"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "昆龙",
+   "en": [
+    "Kunlong"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "景栋",
+   "en": [
+    "Kengtung",
+    "Kengtong",
+    "Kentung",
+    "Kyaingdon",
+    "Kyaingtong"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "曼德勒",
+   "en": [
+    "Mandalay"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "曼德勒省",
+   "en": [
+    "Mandalay"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "木各具",
+   "en": [
+    "Pakokku",
+    "Pagukku",
+    "Pakkoku",
+    "Pakoku"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "木姐",
+   "en": [
+    "Muse",
+    "Mu-se",
+    "Mu Se"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "curated",
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": true
+  },
+  {
+   "zh": "杰沙",
+   "en": [
+    "Katha"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus",
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "毛淡棉",
+   "en": [
+    "Mawlamyine",
+    "Mawlamyaing",
+    "Mawlemyine",
+    "Moulmein"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "毛莱",
+   "en": [
+    "Mawleik"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "沙耶瓦底",
+   "en": [
+    "Thayarwady",
+    "Tharrawa",
+    "Tharrawaddy",
+    "Tharyarwady",
+    "Thayawaddy"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "渺弥亚",
+   "en": [
+    "Myoungmya",
+    "Myaungmya",
+    "Nyaung-mya",
+    "Myaung-mya"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus",
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "滚弄",
+   "en": [
+    "Kunlong",
+    "Kunglon",
+    "Kunlon",
+    "KunlongFerry"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "瑞保",
+   "en": [
+    "Shwebo"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "瑞波",
+   "en": [
+    "Shwebo"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "皎克西",
+   "en": [
+    "Kyaukse"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "皎梅",
+   "en": [
+    "Kyaukme"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "皎漂",
+   "en": [
+    "Kyaunkpyu",
+    "Kyaukphyu",
+    "Kyaukpyu",
+    "Kyauk PhyU"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "curated",
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": true
+  },
+  {
+   "zh": "直通",
+   "en": [
+    "Thaton",
+    "Tha-tun",
+    "Thadon"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "老街",
+   "en": [
+    "Lauking",
+    "Laukai",
+    "Laukkai"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "耶梅丁",
+   "en": [
+    "Yamethin"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "腊戍",
+   "en": [
+    "Lasho",
+    "Lashio",
+    "Lashow"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "curated",
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": true
+  },
+  {
+   "zh": "苗米亚",
+   "en": [
+    "Myoungmya"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "若开",
+   "en": [
+    "Rakhine"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "若开邦",
+   "en": [
+    "Rakhine",
+    "Arakan",
+    "Rakhine State"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "curated",
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": true
+  },
+  {
+   "zh": "茂叻",
+   "en": [
+    "Mawleik",
+    "Mawlaik"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus",
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "茂宾",
+   "en": [
+    "Maubin"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "莱林",
+   "en": [
+    "Loilen"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "萨通",
+   "en": [
+    "Thaton"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "葡萄",
+   "en": [
+    "Putao",
+    "FortHertz",
+    "Kamde",
+    "Pudao",
+    "Putato"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "蒙育瓦",
+   "en": [
+    "Monywa"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus",
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "达木",
+   "en": [
+    "Tamu"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus",
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "达武",
+   "en": [
+    "Tamu",
+    "Tama",
+    "Tammu",
+    "Tana"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "钦邦",
+   "en": [
+    "Chin",
+    "ChinHills"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "马乌宾",
+   "en": [
+    "Maubin",
+    "Ma",
+    "Ma-U-Pin",
+    "Ma-oo-beng",
+    "Manbin"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus",
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "马圭",
+   "en": [
+    "Magway",
+    "MagweMinbu",
+    "Magwe",
+    "Minbu"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "马圭省",
+   "en": [
+    "Magway",
+    "Magwe",
+    "Minbu"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "高加力",
+   "en": [
+    "Kawkareik",
+    "Kawkareit",
+    "Kawkayeik",
+    "Kawkeraik"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "高当",
+   "en": [
+    "Kawthoung",
+    "Ka",
+    "KauSaung",
+    "Kawsung",
+    "Kawthaung"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "gazetteer"
+   ],
+   "evidence": 999,
+   "needs_review": false
+  },
+  {
+   "zh": "联合国",
+   "en": [
+    "United Nations",
+    "UN"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "curated"
+   ],
+   "evidence": 619,
+   "needs_review": true
+  },
+  {
+   "zh": "东盟",
+   "en": [
+    "ASEAN",
+    "Association of Southeast Asian Nations"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "curated"
+   ],
+   "evidence": 95,
+   "needs_review": true
+  },
+  {
+   "zh": "敏昂莱",
+   "en": [
+    "Min Aung Hlaing",
+    "Senior General Min Aung Hlaing"
+   ],
+   "fields": [
+    "persons"
+   ],
+   "source": [
+    "curated"
+   ],
+   "evidence": 57,
+   "needs_review": true
+  },
+  {
+   "zh": "昂山素季",
+   "en": [
+    "Aung San Suu Kyi",
+    "Daw Aung San Suu Kyi"
+   ],
+   "fields": [
+    "persons"
+   ],
+   "source": [
+    "curated"
+   ],
+   "evidence": 56,
+   "needs_review": true
+  },
+  {
+   "zh": "若开军",
+   "en": [
+    "Arakan Army",
+    "AA"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "curated"
+   ],
+   "evidence": 36,
+   "needs_review": true
+  },
+  {
+   "zh": "甘布鲁",
+   "en": [
+    "Kanbalu"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 26,
+   "needs_review": false
+  },
+  {
+   "zh": "格礼",
+   "en": [
+    "Kalay"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 21,
+   "needs_review": false
+  },
+  {
+   "zh": "壁榜",
+   "en": [
+    "Pyapon",
+    "Pyapong"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 18,
+   "needs_review": false
+  },
+  {
+   "zh": "瑞帽",
+   "en": [
+    "Shwe-bo",
+    "Shwebo"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 18,
+   "needs_review": false
+  },
+  {
+   "zh": "联合国难民署",
+   "en": [
+    "UNHCR",
+    "Office of the United Nations High Commissioner for Refugees"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "curated"
+   ],
+   "evidence": 18,
+   "needs_review": true
+  },
+  {
+   "zh": "国家管理委员会",
+   "en": [
+    "State Administration Council",
+    "SAC"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "curated"
+   ],
+   "evidence": 17,
+   "needs_review": true
+  },
+  {
+   "zh": "民族团结政府",
+   "en": [
+    "National Unity Government",
+    "NUG"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "curated"
+   ],
+   "evidence": 14,
+   "needs_review": true
+  },
+  {
+   "zh": "茵马宾",
+   "en": [
+    "Yinmabin"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 12,
+   "needs_review": false
+  },
+  {
+   "zh": "耶乌",
+   "en": [
+    "Ye-U"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 11,
+   "needs_review": false
+  },
+  {
+   "zh": "德昂民族解放军",
+   "en": [
+    "Ta'ang National Liberation Army",
+    "TNLA"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "curated"
+   ],
+   "evidence": 10,
+   "needs_review": true
+  },
+  {
+   "zh": "遵纳",
+   "en": [
+    "Kyunhla",
+    "Kyunbhla",
+    "Kyun-hla"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 10,
+   "needs_review": false
+  },
+  {
+   "zh": "克钦独立军",
+   "en": [
+    "Kachin Independence Army",
+    "KIA"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "curated"
+   ],
+   "evidence": 9,
+   "needs_review": true
+  },
+  {
+   "zh": "本漂",
+   "en": [
+    "Pwint-byu",
+    "Pwintbyu"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 9,
+   "needs_review": false
+  },
+  {
+   "zh": "果敢同盟军",
+   "en": [
+    "Myanmar National Democratic Alliance Army",
+    "MNDAA"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "curated"
+   ],
+   "evidence": 9,
+   "needs_review": true
+  },
+  {
+   "zh": "登盛",
+   "en": [
+    "Thein Sein",
+    "U Thein Sein"
+   ],
+   "fields": [
+    "persons"
+   ],
+   "source": [
+    "curated"
+   ],
+   "evidence": 9,
+   "needs_review": true
+  },
+  {
+   "zh": "人民防卫军",
+   "en": [
+    "People's Defense Force",
+    "PDF"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "curated"
+   ],
+   "evidence": 8,
+   "needs_review": true
+  },
+  {
+   "zh": "阿亚多",
+   "en": [
+    "Ayadaw"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 8,
+   "needs_review": false
+  },
+  {
+   "zh": "昌吴",
+   "en": [
+    "Chaung-U"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 7,
+   "needs_review": false
+  },
+  {
+   "zh": "吉叻",
+   "en": [
+    "Kyaiklat"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 6,
+   "needs_review": false
+  },
+  {
+   "zh": "委勒",
+   "en": [
+    "Wetlet"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 6,
+   "needs_review": false
+  },
+  {
+   "zh": "巩发党",
+   "en": [
+    "Union Solidarity and Development Party",
+    "USDP"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "curated"
+   ],
+   "evidence": 6,
+   "needs_review": true
+  },
+  {
+   "zh": "明景",
+   "en": [
+    "Mingin"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 6,
+   "needs_review": false
+  },
+  {
+   "zh": "沙林基",
+   "en": [
+    "Sa-lin-gyi",
+    "Salingyi"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 6,
+   "needs_review": false
+  },
+  {
+   "zh": "瑞当",
+   "en": [
+    "Shwe-daung"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 6,
+   "needs_review": false
+  },
+  {
+   "zh": "瓦溪码",
+   "en": [
+    "Wakema"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 6,
+   "needs_review": false
+  },
+  {
+   "zh": "那德林",
+   "en": [
+    "Nattalin"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 6,
+   "needs_review": false
+  },
+  {
+   "zh": "全国民主联盟",
+   "en": [
+    "National League for Democracy",
+    "NLD"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "curated"
+   ],
+   "evidence": 5,
+   "needs_review": true
+  },
+  {
+   "zh": "布达林",
+   "en": [
+    "Budalin"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 5,
+   "needs_review": false
+  },
+  {
+   "zh": "棉昂",
+   "en": [
+    "Myan-aung"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 5,
+   "needs_review": false
+  },
+  {
+   "zh": "甘尼",
+   "en": [
+    "Kani"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 5,
+   "needs_review": false
+  },
+  {
+   "zh": "皎栖",
+   "en": [
+    "Kyaukse"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 5,
+   "needs_review": false
+  },
+  {
+   "zh": "礼德耶",
+   "en": [
+    "Dedaye"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 5,
+   "needs_review": false
+  },
+  {
+   "zh": "邦达诺",
+   "en": [
+    "Pantanaw"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 5,
+   "needs_review": false
+  },
+  {
+   "zh": "额别",
+   "en": [
+    "Ngaphe"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 5,
+   "needs_review": false
+  },
+  {
+   "zh": "丹瑞",
+   "en": [
+    "Than Shwe"
+   ],
+   "fields": [
+    "persons"
+   ],
+   "source": [
+    "curated"
+   ],
+   "evidence": 4,
+   "needs_review": true
+  },
+  {
+   "zh": "博加礼",
+   "en": [
+    "Bogale"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 4,
+   "needs_review": false
+  },
+  {
+   "zh": "及波勒",
+   "en": [
+    "Pale"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 4,
+   "needs_review": false
+  },
+  {
+   "zh": "德努彪",
+   "en": [
+    "Danubyu"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 4,
+   "needs_review": false
+  },
+  {
+   "zh": "格礼瓦",
+   "en": [
+    "Kalewa"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 4,
+   "needs_review": false
+  },
+  {
+   "zh": "温敏",
+   "en": [
+    "Win Myint"
+   ],
+   "fields": [
+    "persons"
+   ],
+   "source": [
+    "curated"
+   ],
+   "evidence": 4,
+   "needs_review": true
+  },
+  {
+   "zh": "皎苗",
+   "en": [
+    "Kyauk-myaung"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 4,
+   "needs_review": false
+  },
+  {
+   "zh": "坚景",
+   "en": [
+    "Kyangin"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 3,
+   "needs_review": false
+  },
+  {
+   "zh": "坦达宾",
+   "en": [
+    "Tantabin"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 3,
+   "needs_review": false
+  },
+  {
+   "zh": "央冬",
+   "en": [
+    "Nyaungdon",
+    "Nyaung-don"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 3,
+   "needs_review": false
+  },
+  {
+   "zh": "宫漂",
+   "en": [
+    "Kyonpyaw"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 3,
+   "needs_review": false
+  },
+  {
+   "zh": "密达",
+   "en": [
+    "Myit-tha"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 3,
+   "needs_review": false
+  },
+  {
+   "zh": "德宫",
+   "en": [
+    "Thegon"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 3,
+   "needs_review": false
+  },
+  {
+   "zh": "斯林",
+   "en": [
+    "Salin"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 3,
+   "needs_review": false
+  },
+  {
+   "zh": "果林",
+   "en": [
+    "Kawlin"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 3,
+   "needs_review": false
+  },
+  {
+   "zh": "淡色",
+   "en": [
+    "Taze"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 3,
+   "needs_review": false
+  },
+  {
+   "zh": "纳不打",
+   "en": [
+    "Labutta"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 3,
+   "needs_review": false
+  },
+  {
+   "zh": "色漂",
+   "en": [
+    "Seik-pyu"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 3,
+   "needs_review": false
+  },
+  {
+   "zh": "英脉",
+   "en": [
+    "Einme"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 3,
+   "needs_review": false
+  },
+  {
+   "zh": "该绿豆种植工作已推广到中部阿仰",
+   "en": [
+    "Ahnya"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 3,
+   "needs_review": false
+  },
+  {
+   "zh": "这绿豆种植工作已扩大到上缅甸阿仰",
+   "en": [
+    "Ahnya"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 3,
+   "needs_review": false
+  },
+  {
+   "zh": "额布都",
+   "en": [
+    "Nga-pu-taw"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 3,
+   "needs_review": false
+  },
+  {
+   "zh": "亚洲开发银行",
+   "en": [
+    "ADB"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 2,
+   "needs_review": false
+  },
+  {
+   "zh": "克延",
+   "en": [
+    "Kayan"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 2,
+   "needs_review": false
+  },
+  {
+   "zh": "内的乡村及奥甘",
+   "en": [
+    "Ok-kan"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 2,
+   "needs_review": false
+  },
+  {
+   "zh": "冬作物种植季节期间实皆省茵马宾",
+   "en": [
+    "Yinmabin"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 2,
+   "needs_review": false
+  },
+  {
+   "zh": "利用梅塞丽",
+   "en": [
+    "Meizali"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 2,
+   "needs_review": false
+  },
+  {
+   "zh": "南卯",
+   "en": [
+    "Natmauk"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 2,
+   "needs_review": false
+  },
+  {
+   "zh": "南部南桑",
+   "en": [
+    "Namsang"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 2,
+   "needs_review": false
+  },
+  {
+   "zh": "及敏牧",
+   "en": [
+    "Myin-mu"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 2,
+   "needs_review": false
+  },
+  {
+   "zh": "及昌吴",
+   "en": [
+    "Chaung-U"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 2,
+   "needs_review": false
+  },
+  {
+   "zh": "另外礼固",
+   "en": [
+    "Hle-gu"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 2,
+   "needs_review": false
+  },
+  {
+   "zh": "国防军",
+   "en": [
+    "Tatmadaw",
+    "Myanmar National Defense Force"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "curated"
+   ],
+   "evidence": 2,
+   "needs_review": true
+  },
+  {
+   "zh": "姜贡",
+   "en": [
+    "Kyaungon"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 2,
+   "needs_review": false
+  },
+  {
+   "zh": "媒体上也曾报道过三角洲地区的扎伦",
+   "en": [
+    "Zalun"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 2,
+   "needs_review": false
+  },
+  {
+   "zh": "工业用甘蔗在岱枝",
+   "en": [
+    "Taik-kyi"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 2,
+   "needs_review": false
+  },
+  {
+   "zh": "德拜茵",
+   "en": [
+    "Tabayin"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 2,
+   "needs_review": false
+  },
+  {
+   "zh": "扎伦",
+   "en": [
+    "Zalun"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 2,
+   "needs_review": false
+  },
+  {
+   "zh": "抛平",
+   "en": [
+    "Phaung-pyin"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 2,
+   "needs_review": false
+  },
+  {
+   "zh": "敏牧",
+   "en": [
+    "Myinmu"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 2,
+   "needs_review": false
+  },
+  {
+   "zh": "杰沙县区同位于一个专区内的茵都",
+   "en": [
+    "INdaw"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 2,
+   "needs_review": false
+  },
+  {
+   "zh": "榜地",
+   "en": [
+    "Paung-de"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 2,
+   "needs_review": false
+  },
+  {
+   "zh": "波勒",
+   "en": [
+    "Pale"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 2,
+   "needs_review": false
+  },
+  {
+   "zh": "现在的雨季期间实皆省茵马宾",
+   "en": [
+    "Yinmabin"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 2,
+   "needs_review": false
+  },
+  {
+   "zh": "省内种植洋葱最多的县区为蒙育瓦",
+   "en": [
+    "Monywa"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 2,
+   "needs_review": false
+  },
+  {
+   "zh": "缅甸32所工程学院",
+   "en": [
+    "A.G.T.I"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 2,
+   "needs_review": false
+  },
+  {
+   "zh": "良吴",
+   "en": [
+    "Nyaung-U"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 2,
+   "needs_review": false
+  },
+  {
+   "zh": "茵都",
+   "en": [
+    "Indaw"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 2,
+   "needs_review": false
+  },
+  {
+   "zh": "莫乃",
+   "en": [
+    "Mong-nai"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 2,
+   "needs_review": false
+  },
+  {
+   "zh": "距离卑谬",
+   "en": [
+    "Pyaymiu"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 2,
+   "needs_review": false
+  },
+  {
+   "zh": "迪姜",
+   "en": [
+    "Htiquang"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 2,
+   "needs_review": false
+  },
+  {
+   "zh": "送往勃生",
+   "en": [
+    "Pathein"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 2,
+   "needs_review": false
+  },
+  {
+   "zh": "钦乌",
+   "en": [
+    "Khin-U"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 2,
+   "needs_review": false
+  }
+ ]
+}

@@ -1,15 +1,21 @@
 """Repeatable metrics for human-labelled NLP acceptance data."""
 from typing import Dict, Iterable, List
 
+from analyzer.entity_alias import canonical_entity
 
 ENTITY_FIELDS = ("locations", "organizations", "persons", "events")
 
 
 def _entity_set(record: Dict) -> set:
+    """一条记录的全部实体键。
+
+    键由 entity_alias.canonical_entity 生成：中英文写法命中别名表时折到同一组，
+    未命中时退回去噪字面（等价于旧的 strip().casefold() 精确匹配）。
+    """
     values = set()
     for field in ENTITY_FIELDS:
         for value in record.get(field, []) or []:
-            normalized = str(value).strip().casefold()
+            normalized = canonical_entity(value)
             if normalized:
                 values.add((field, normalized))
     return values

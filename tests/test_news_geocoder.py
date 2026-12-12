@@ -36,6 +36,24 @@ def test_match_zh_en_and_variants():
         assert m['entry']['name_zh'] == zh, f'{name} -> {m["entry"]}'
 
 
+def test_reviewed_translations_and_legacy_aliases():
+    # 2026-12-02 人工核查：12 条译名更正，旧译名保留为别名，历史新闻仍命中同一地点
+    corrected = [('马乌宾', 'Maubin'), ('渺弥亚', 'Myoungmya'), ('壁磅', 'Pharpon'), ('直通', 'Thaton'),
+                 ('茂叻', 'Mawleik'), ('瑞保', 'Shwebo'), ('达武', 'Tamu'), ('滚弄', 'Kunlong'),
+                 ('垒林', 'Loilen'), ('央米丁', 'Yamethin'), ('木各具', 'Pakokku'), ('德耶谬', 'Thayetmyo')]
+    for zh, en in corrected:
+        m = match(zh)
+        assert m['status'] == 'located' and m['entry']['name_en'] == en, zh
+    for legacy in ('茂宾', '苗米亚', '帕蓬', '萨通', '毛莱', '瑞波', '达木', '昆龙', '莱林', '耶梅丁', '帕科库', '代德'):
+        assert match(legacy)['status'] == 'located', legacy
+    assert match('德穆')['entry']['name_en'] == 'Tamu'
+    assert match('吉灵庙')['entry']['name_en'] == 'Kalemyo'
+    doc = json.loads(GAZETTEER_PATH.read_text(encoding='utf-8'))
+    assert doc['version'] == 'gazetteer-v2'
+    assert doc['review']['accepted'] == 51 and doc['review']['corrected'] == 12
+    assert not [e for e in doc['entries'] if e['level'] == 2 and e['needs_review']]
+
+
 def test_match_prefers_province_over_district():
     # Bago 同时是 L1 省名与 L2 旧县名（Pegu 别名），应稳定命中省级
     m = match('Bago')
@@ -101,4 +119,4 @@ def test_semantic_and_version_labels():
     r = geocode_news_list([_news('x', ['仰光'])])
     assert '不是事件发生地' in r['semantic']
     assert r['algorithm_version'] == 'news-geocoder-v1'
-    assert r['gazetteer_version'] == 'gazetteer-v1'
+    assert r['gazetteer_version'] == 'gazetteer-v2'

@@ -1126,6 +1126,7 @@ def bilateral_relations():
                 trade = _json.load(f)
 
         start, end = time_window(days, request.args.get('end_date'))
+        from utils.policy_watch import CATEGORY_ZH, classify_policy, summarize_policy
         policy = []
         for row in get_data_loader().load_raw_news():
             if not isinstance(row, dict) or not str(row.get('source', '')).startswith('政策监测'):
@@ -1133,18 +1134,24 @@ def bilateral_relations():
             day = business_date(row.get('published_at') or row.get('pub_time'))
             if day is None or not start <= day < end:
                 continue
-            policy.append({'date': day.isoformat(), 'title': str(row.get('title', ''))[:150],
-                           'source': row.get('source'), 'url': row.get('url', '')})
+            title = str(row.get('title', ''))[:150]
+            policy.append({'date': day.isoformat(), 'title': title,
+                           'source': row.get('source'), 'url': row.get('url', ''),
+                           'category': classify_policy(title)})
         policy.sort(key=lambda p: p['date'], reverse=True)
+        # 周度节奏按全部命中条目统计，不能先截成 20 条再聚（会把只出现过一次的周次丢掉）
+        summary = summarize_policy(policy)
+        summary['category_names'] = CATEGORY_ZH
 
         return jsonify(success=True, data={
             'dynamic': {'indicators': dynamic, 'event_count': geo['event_count'],
                         'algorithm_version': geo['algorithm_version'], 'window_days': days,
                         'note': geo.get('note', '')},
             'structure': trade,
-            'policy': {'count': len(policy), 'items': policy[:20]},
+            'policy': {'count': len(policy), 'items': policy[:20], **summary},
             'revision': get_data_loader().revision(),
-            'note': '动态层为 GDELT 实验口径（描述性非因果）；结构层为精编官方数据仅展示不进评分；政策层为查询组聚合，未命中时为空不代表无政策动态。'})
+            'note': '动态层为 GDELT 实验口径（描述性非因果）；结构层为精编官方数据仅展示不进评分；'
+                    '政策层为查询组聚合（类别为标题关键词判定，仅供参考），未命中时为空不代表无政策动态。'})
     except Exception as e:
         logger.error('/api/bilateral 失败: %s', type(e).__name__)
         return jsonify(success=False, error='双边关系面板暂不可用'), 500

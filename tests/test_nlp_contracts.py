@@ -98,7 +98,27 @@ def test_english_ner_maps_spacy_labels(monkeypatch):
     assert result["locations"] == ["Myanmar"]
     assert result["organizations"] == ["United Nations"]
     assert result["persons"] == ["Aung San Suu Kyi"]
-    assert result["events"] == ["conflict"]
+    # 英文报道也输出 21 个中文规范词，保证同一件事不因语种落到两个桶
+    assert result["events"] == ["冲突"]
+
+
+def test_english_event_keywords_are_word_bounded():
+    """子串匹配会让 important/support 命中 port，export 命中 port，必须按词边界"""
+    import analyzer.ner as ner_module
+
+    extractor = ner_module.NERExtractor()
+    assert extractor._extract_events(
+        "This is an important supporting remark in the report.", "en") == []
+    events = extractor._extract_events(
+        "The port handled trade and investment after the ceasefire.", "en")
+    assert set(events) >= {"停火", "贸易", "投资", "港口"}
+
+
+def test_english_event_vocabulary_covers_all_21_concepts():
+    import analyzer.ner as ner_module
+
+    assert [zh for zh, _ in ner_module.EVENT_KEYWORD_GROUPS] == ner_module.EVENT_KEYWORDS_ZH
+    assert len(ner_module.EVENT_KEYWORD_GROUPS) == 21
 
 
 def test_risk_scorer_uses_content_before_title():

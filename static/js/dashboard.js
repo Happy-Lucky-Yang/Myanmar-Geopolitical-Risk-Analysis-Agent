@@ -438,6 +438,58 @@ async function loadGeoPotential() {
 var bilateralChart = null;
 // 视口变化时雷达图随容器重绘，避免 canvas 固定宽度撑出横向滚动
 window.addEventListener('resize', function () { if (bilateralChart) bilateralChart.resize(); });
+
+/* 政策时间线：类别占比条 + 按周堆叠柱 + 最近几条标题。
+   纯 CSS 实现（不新建 ECharts 实例），窄视口下靠横向滚动与 flex-wrap 保证不溢出。 */
+var POLICY_CATS = ['sanction', 'economy', 'diplomacy', 'other'];
+var POLICY_COLORS = { sanction: '#c0392b', economy: '#2e7d32', diplomacy: '#1565c0', other: '#9e9e9e' };
+function renderPolicyTimeline(pol) {
+    var names = pol.category_names || {};
+    var byCat = pol.by_category || {};
+    var total = pol.count || 1;
+    var html = '<div style="display:flex;height:14px;border-radius:3px;overflow:hidden;background:#eee">';
+    POLICY_CATS.forEach(function (c) {
+        var n = byCat[c] || 0;
+        if (!n) return;
+        html += '<div style="width:' + (n * 100 / total).toFixed(2) + '%;background:' + POLICY_COLORS[c]
+            + '" title="' + escapeHtml(names[c] || c) + ' ' + n + ' 条"></div>';
+    });
+    html += '</div><div style="display:flex;flex-wrap:wrap;gap:10px;font-size:11px;margin:5px 0">';
+    POLICY_CATS.forEach(function (c) {
+        html += '<span style="white-space:nowrap"><i style="display:inline-block;width:9px;height:9px;background:'
+            + POLICY_COLORS[c] + ';margin-right:3px"></i>' + escapeHtml(names[c] || c) + ' ' + (byCat[c] || 0) + '</span>';
+    });
+    html += '</div>';
+    var weekly = (pol.weekly || []).slice(0, 12);
+    if (weekly.length) {
+        var peak = 1;
+        weekly.forEach(function (w) { if (w.total > peak) peak = w.total; });
+        html += '<div style="display:flex;align-items:flex-end;gap:5px;overflow-x:auto;padding-bottom:4px">';
+        weekly.forEach(function (w) {
+            var col = '<div style="display:flex;flex-direction:column-reverse;height:'
+                + Math.max(2, Math.round(w.total * 46 / peak)) + 'px;min-width:16px;background:'
+                + POLICY_COLORS.other + '" title="周起 ' + escapeHtml(w.week) + '：共 ' + w.total + ' 条">';
+            POLICY_CATS.forEach(function (c) {
+                if (!w[c]) return;
+                col += '<div style="height:' + (w[c] * 100 / w.total).toFixed(2) + '%;background:' + POLICY_COLORS[c] + '"></div>';
+            });
+            col += '</div><div style="font-size:9px;color:#888;min-width:16px;text-align:center">'
+                + escapeHtml((w.week || '').slice(5)) + '</div>';
+            html += '<div style="display:flex;flex-direction:column;align-items:center;gap:2px">' + col + '</div>';
+        });
+        html += '</div>';
+        if (pol.undated) html += '<p class="muted-note">另有 ' + pol.undated + ' 条日期不可解析，只计类别不入周序列。</p>';
+    }
+    (pol.items || []).slice(0, 6).forEach(function (it) {
+        var tag = it.category ? ('<span style="color:' + (POLICY_COLORS[it.category] || '#888') + '">['
+            + escapeHtml((names[it.category] || it.category)) + ']</span> ') : '';
+        html += '<p style="font-size:12px;margin:4px 0;word-break:break-word">' + escapeHtml(it.date) + ' '
+            + tag + (it.url ? '<a href="' + escapeHtml(it.url) + '" target="_blank" rel="noopener">'
+                + escapeHtml(it.title) + '</a>' : escapeHtml(it.title)) + '</p>';
+    });
+    return html;
+}
+
 async function loadBilateral() {
     var sequence = dashboardSequence;
     var el = document.getElementById('bilateral-body');
@@ -474,10 +526,7 @@ async function loadBilateral() {
         if ((pol.items || []).length === 0) {
             html += '<p class="muted-note">窗口内暂无政策查询组新闻（查询组需代理；新接入源尚未采集到数据时为空，不代表无政策动态）。</p>';
         } else {
-            (pol.items || []).slice(0, 8).forEach(function (it) {
-                html += '<p style="font-size:12px;margin:4px 0;word-break:break-word">' + escapeHtml(it.date) + ' [' + escapeHtml(it.source) + '] '
-                    + (it.url ? '<a href="' + escapeHtml(it.url) + '" target="_blank" rel="noopener">' + escapeHtml(it.title) + '</a>' : escapeHtml(it.title)) + '</p>';
-            });
+            html += renderPolicyTimeline(pol);
         }
         html += '</div></div>';
         html += '<p class="muted-note" style="word-break:break-word">' + escapeHtml(d.note || '')

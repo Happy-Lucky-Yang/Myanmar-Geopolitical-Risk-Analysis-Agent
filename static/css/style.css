@@ -762,6 +762,12 @@ ul { padding-left: 1.2rem; }
 #graph-chart { width: 100%; height: 600px; }
 #multimodal-chart { width: 100%; height: 420px; }
 
+/* ECharts 的 resize() 是异步的：改视口后画布会短暂保持旧宽度，
+   把文档撑出一条瞬时横向滚动条（实体标签越长、节点越多越明显）。
+   min-width:0 允许网格子项收缩，clip 只裁不建滚动容器，不影响 body 上的 tooltip。 */
+.chart-card { min-width: 0; overflow-x: clip; }
+#graph-chart, #trend-chart, #multimodal-chart { max-width: 100%; }
+
 /* ==========================================================
    趋势：摘要卡、预测与异常
    ========================================================== */

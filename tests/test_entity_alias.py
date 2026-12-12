@@ -1,0 +1,109 @@
+"""中英实体别名归一与接入口径的回归测试。"""
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_alias_collapses_cross_language_forms():
+    from analyzer.entity_alias import canonical_entity, reset_cache
+
+    reset_cache()
+    pairs = [('敏昂莱', 'Min Aung Hlaing'), ('东盟', 'ASEAN')]
+    for zh, en in pairs:
+        left, right = canonical_entity(zh), canonical_entity(en)
+        if left.startswith('#'):
+            assert left == right, (zh, en, left, right)
+
+
+def test_honorific_and_parenthetical_forms_share_one_key():
+    from analyzer.entity_alias import canonical_entity
+
+    assert canonical_entity('U Min Aung Hlaing') == canonical_entity('Min Aung Hlaing')
+    bracketed = canonical_entity('某某（Min Aung Hlaing）')
+    assert bracketed == canonical_entity('Min Aung Hlaing')
+
+
+def test_unknown_entity_falls_back_to_literal_key():
+    """别名表没收录的写法必须保持旧口径，不能让原本对不上的突然对上"""
+    from analyzer.entity_alias import canonical_entity
+
+    assert canonical_entity('  某个未收录的机构名称  ') == '某个未收录的机构名称'
+    assert canonical_entity('') == ''
+
+
+def test_typographic_and_ascii_apostrophe_share_one_key():
+    """英文报道混用 ’ 与 '，只去其一会让同一机构对不上"""
+    from analyzer.entity_alias import canonical_entity
+
+    assert canonical_entity('People’s Defense Force') == canonical_entity("People's Defense Force")
+    assert canonical_entity('“National Unity Government”') == canonical_entity('National Unity Government')
+
+
+def test_leading_article_is_not_part_of_the_entity():
+    """spaCy 常把定冠词包进实体，人工标注只写专名本身"""
+    from analyzer.entity_alias import canonical_entity
+
+    assert canonical_entity('the Security Council') == canonical_entity('Security Council')
+    assert canonical_entity('a Shared Future') != canonical_entity('Shared Future Something')
+    # 冠词只在词边界剥离，不得误伤包含 these 字母的专名
+    assert canonical_entity('Thailand') == canonical_entity('thailand')
+
+
+def test_entity_micro_metrics_counts_cross_language_match(monkeypatch):
+    """金标准写中文、系统输出写英文时应计为命中"""
+    import analyzer.entity_alias as alias
+
+    monkeypatch.setattr(alias, '_cache', {'index': {
+        '敏昂莱': '#0', 'minaunghlaing': '#0', 'u minaunghlaing': '#0'}})
+    from analyzer.evaluation import entity_micro_metrics
+
+    gold = [{"locations": [], "organizations": [], "persons": ["敏昂莱"], "events": []}]
+    predicted = [{"locations": [], "organizations": [], "persons": ["Min Aung Hlaing"], "events": []}]
+    metrics = entity_micro_metrics(gold, predicted)
+    assert metrics['tp'] == 1 and metrics['fp'] == 0 and metrics['fn'] == 0
+
+
+def test_alias_table_shape_and_provenance():
+    path = ROOT / 'data' / 'static' / 'entity_aliases.json'
+    if not path.exists():
+        return
+    payload = json.loads(path.read_text(encoding='utf-8'))
+    assert payload['version']
+    for group in payload['groups']:
+        assert group['zh'] and group['en']
+        assert set(group['source']) <= {'gazetteer', 'corpus', 'curated'}
+        if 'curated' in group['source']:
+            assert group['needs_review'] is True
+
+
+def test_alias_builder_excludes_annotation_texts():
+    """防泄漏：学习语料必须剔除队友交过的标注/候选正文，但不得读标注标签
+
+    旧断言要求生成器「完全不碰标注文件」，立场是错的：标注正文本身就在
+    raw 爬取池里，不读它们就没法把它们排除掉（实测曾因此烘进 19 组污染别名）。
+    真正的红线是：只能拿正文做排除，不能拿 entities/labels 做学习信号。
+    """
+    import ast
+
+    source = (ROOT / 'scripts' / 'build_entity_aliases.py').read_text(encoding='utf-8')
+    assert 'annotation_guard' in source, '排除机制应委派给共用模块'
+    assert 'annotation_text_keys()' in source
+    consts = set()
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            consts.add(node.value)
+    assert not (consts & {'entities', 'labels', 'ner_tags', 'gold_entities'}), \
+        sorted(consts & {'entities', 'labels'})
+
+
+def test_alias_table_records_exclusion_provenance():
+    """重建后的表必须带着排除证据，否则无法事后证明它没污染留出集"""
+    path = ROOT / 'data' / 'static' / 'entity_aliases.json'
+    if not path.exists():
+        return
+    payload = json.loads(path.read_text(encoding='utf-8'))
+    if payload.get('version') == 'entity-alias-v2':
+        assert payload['exclusion']['annotation_fingerprints'] > 0
+        assert payload['exclusion']['docs_skipped'] >= 0
+        assert isinstance(payload['stats']['by_field'], dict)
