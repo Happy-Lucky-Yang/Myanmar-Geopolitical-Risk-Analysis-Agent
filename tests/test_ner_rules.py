@@ -46,6 +46,35 @@ def test_person_rule_ignores_conjunction_runs():
     assert extract_zh_person_rules('与其这样，不如观望。', []) == []
 
 
+def test_generic_single_words_are_not_entities():
+    """spaCy 会把 healthcare/Government 标成 ORG，它们不是专名"""
+    from analyzer.ner import _is_generic_single
+
+    assert _is_generic_single('healthcare')
+    assert _is_generic_single('Government')
+    assert not _is_generic_single('National Unity Government')   # 多词串不误伤
+    assert not _is_generic_single('Arakan Army')
+
+
+def test_en_tidy_switch_can_be_disabled(monkeypatch):
+    monkeypatch.setenv('NER_EN_TIDY', 'false')
+    from analyzer.ner import _is_generic_single
+
+    assert not _is_generic_single('healthcare')
+
+
+def test_alias_field_correction_moves_acronym_out_of_locations():
+    """东盟是机构；小模型把它标成地名时应按别名表纠正"""
+    from analyzer.entity_alias import alias_fields
+    from analyzer.ner import NERExtractor
+
+    if 'organizations' not in alias_fields('ASEAN'):
+        return                      # 别名表未收录时不强行断言
+    found = NERExtractor()._extract_en('ASEAN called for an immediate ceasefire today.')
+    assert 'ASEAN' in found['organizations']
+    assert 'ASEAN' not in found['locations']
+
+
 def test_extract_zh_regex_merges_lexicon_and_rules():
     """词典与规则两条路都要出现在最终输出里，且不影响地名口径"""
     from analyzer.ner import NERExtractor

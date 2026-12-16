@@ -85,6 +85,34 @@ def test_health_status_recovers_after_recent_success(tmp_path):
     assert down.get_health()['y']['status'] == 'dead'
 
 
+def test_zero_new_articles_is_not_a_failure(tmp_path):
+    """「无新文章 ≠ 采集失败」：请求正常完成但没新增，必须仍算健康
+
+    这是调度联跑里最容易误判的一种形态：站点当天没更新、或内容全被去重拦住，
+    都会被粗粒度实现当成失败而误报源挂了。last_count=0 与 last_error=None
+    得同时传出去，前端才能区分“没新内容”与“采不到”。
+    """
+    from data.source_health import SourceHealthTracker
+
+    quiet = SourceHealthTracker(str(tmp_path / 'quiet.json'))
+    quiet.record('缅甸缅华网', True, count=12)
+    quiet.record('缅甸缅华网', True, count=0)      # 当天没更新
+    quiet.record('缅甸缅华网', True, count=0)      # 全被去重拦住
+    health = quiet.get_health()['缅甸缅华网']
+    assert health['status'] == 'healthy'
+    assert health['last_count'] == 0
+    assert health['last_error'] is None
+    assert health['success_rate'] == 1.0
+
+    # 而“连续拉不到”必须是 dead，不能被 0 条的成功语义掩盖
+    broken = SourceHealthTracker(str(tmp_path / 'broken.json'))
+    for _ in range(3):
+        broken.record('The Irrawaddy', False, count=0, error='HTTP 403')
+    dead = broken.get_health()['The Irrawaddy']
+    assert dead['status'] == 'dead'
+    assert dead['last_error'] == 'HTTP 403'
+
+
 def test_health_endpoint_hides_disabled_sources(monkeypatch):
     import app as app_module
     fake = {'Frontier Myanmar': {'status': 'dead'},

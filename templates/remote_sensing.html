@@ -117,6 +117,13 @@
             <p class="rs-note" id="rs-series-note"></p>
         </div>
 
+        <div class="rs-meta" id="rs-compare-card" {% if not rs_status.healthy %}hidden{% endif %}>
+            <h3>夜光 × 冲突事件月度对照（描述性 · 不代表因果）</h3>
+            <p class="rs-note">柱子是该月入库的冲突类事件数（CAMEO 14-18），折线是同期平均辐亮度。事件只在「该月确实有入库记录」时才计数；没采到不等于 0 起，缺月画成断点而不是补零。</p>
+            <div id="rs-compare-chart" style="width:100%;height:340px"></div>
+            <p class="rs-note" id="rs-compare-note"></p>
+        </div>
+
         <div class="rs-gallery">
             <h2>近期月度影像</h2>
             <div class="rs-gallery-grid" id="rs-gallery">
@@ -130,6 +137,12 @@
     <script>
     let rsRequestSeq = 0;
     let rsSeriesChart = null, rsSeriesSeq = 0;
+    let rsCompareChart = null, rsCompareSeq = 0;
+    // 两张图都必须随容器重绘，否则宽视口初始化的 canvas 会在窄屏上撑出横向滚动
+    window.addEventListener('resize', function () {
+        if (rsSeriesChart) rsSeriesChart.resize();
+        if (rsCompareChart) rsCompareChart.resize();
+    });
     const rsHealthy = {{ 'true' if rs_status.healthy else 'false' }};
 
     function setText(id, value) { document.getElementById(id).textContent = value; }
@@ -213,7 +226,10 @@
                 if (r.region && r.province) sel.add(new Option(r.province, r.region));
             });
         } catch (e) { /* 省邦列表加载失败不阻断全国序列 */ }
-        sel.addEventListener('change', () => loadSeriesChart(sel.value));
+        sel.addEventListener('change', () => {
+            loadSeriesChart(sel.value);
+            loadCompareChart(sel.value);
+        });
     }
 
     async function loadSeriesChart(region) {
@@ -263,6 +279,64 @@
         }
     }
 
+    async function loadCompareChart(region) {
+        const seq = ++rsCompareSeq;
+        const el = document.getElementById('rs-compare-chart');
+        const note = document.getElementById('rs-compare-note');
+        if (!el || !note) return;
+        note.textContent = '正在读取夜光与事件对照…';
+        try {
+            const resp = await fetch('/api/viirs/compare?region=' + encodeURIComponent(region || 'MMR')
+                + '&months=48');
+            const json = await resp.json();
+            if (seq !== rsCompareSeq) return;
+            if (!json.success) { note.textContent = '对照不可用：' + (json.error || '未知错误'); return; }
+            const d = json.data;
+            const corr = d.correlation || {};
+            if (!rsCompareChart) rsCompareChart = echarts.init(el);
+            rsCompareChart.setOption({
+                tooltip: { trigger: 'axis', formatter: function (ps) {
+                    let s = ps[0].axisValue;
+                    ps.forEach(p => { s += '<br>' + p.marker + p.seriesName + '：'
+                        + (p.value == null ? '未覆盖' : p.value); });
+                    const fl = (d.flagged_months || {})[s];
+                    if (fl) s += '<br><b>夜光标记：</b>' + fl.join('；');
+                    return s;
+                } },
+                legend: { data: ['冲突事件数', '平均辐亮度'], textStyle: { fontSize: 11 } },
+                grid: { left: 56, right: 56, top: 36, bottom: 28 },
+                xAxis: { type: 'category', data: d.months, axisLabel: { fontSize: 10 } },
+                yAxis: [
+                    { type: 'value', name: '事件数', minInterval: 1, nameTextStyle: { fontSize: 10 } },
+                    { type: 'value', name: 'nW/cm²/sr', scale: true, nameTextStyle: { fontSize: 10 },
+                      splitLine: { show: false } }
+                ],
+                series: [
+                    { name: '冲突事件数', type: 'bar', data: d.events,
+                      itemStyle: { color: '#c0574f', opacity: 0.75 } },
+                    { name: '平均辐亮度', type: 'line', yAxisIndex: 1, data: d.radiance,
+                      showSymbol: true, symbolSize: 4, connectNulls: false, lineStyle: { width: 2 } }
+                ]
+            }, true);
+            let txt = '可比月份 ' + (corr.n_pairs || 0) + ' 对'
+                + ' · Pearson r=' + (corr.pearson_r == null ? '—' : corr.pearson_r)
+                + ' · 置换检验 p=' + (corr.permutation_p == null ? '—' : corr.permutation_p);
+            if ((d.event_gaps || []).length) {
+                txt += ' · 事件库有 ' + d.event_gaps.length + ' 个月未覆盖（画成断点，未补零）';
+            }
+            if ((d.radiance_gaps || []).length) {
+                txt += ' · 夜光缺测 ' + d.radiance_gaps.length + ' 个月（断点保留，未插值）';
+            }
+            if ((corr.n_pairs || 0) < 12) {
+                txt += ' · 样本太少，相关系数不具备解读价值';
+            }
+            note.textContent = txt + '。' + (corr.note || '');
+        } catch (e) {
+            if (seq !== rsCompareSeq) return;
+            note.textContent = '对照请求失败：' + e.message;
+        }
+    }
+
     // 页面加载时自动渲染最新月份，主图先出、再加载画廊（服务端串行出图）
     document.addEventListener('DOMContentLoaded', async () => {
         if (!rsHealthy) return;
@@ -270,6 +344,7 @@
         loadGallery();
         loadSeriesRegions();
         loadSeriesChart('MMR');
+        loadCompareChart('MMR');
     });
     </script>
 </body>

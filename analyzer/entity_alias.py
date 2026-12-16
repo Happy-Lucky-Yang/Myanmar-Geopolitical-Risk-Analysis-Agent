@@ -24,6 +24,9 @@ _PAREN = re.compile(r'^(.*?)\s*[（(]\s*(.*?)\s*[)）]\s*$')
 _NOISE = re.compile(r'[\s\u3000·.,;:!?\'"“”‘’()\[\]【】《》\-_/]+')
 # spaCy 常把定冠词包进实体（"the Security Council"），而人工标注只写专名本身
 _LEAD_ARTICLE = re.compile(r'^(?:the|a|an|this|these|those)\s+', re.IGNORECASE)
+# 只剥**结尾**的所有格（"Mon State’s" → "Mon State"）。不能用全局 ['’]s\b，
+# 那会把 "People’s Defense Force" 削成 "People Defense Force"，反而把现有命中弄坏。
+_POSSESSIVE_TAIL = re.compile(r"(?:'s|’s)\s*$")
 _EN_HONORIFIC = re.compile(
     r'^(?:senior general|general of the army|brigadier general|major general|general|'
     r'colonel|ambassador|prime minister|president|speaker|'
@@ -64,7 +67,7 @@ def _variants(value: str) -> List[str]:
 
 def strip_title(value: str) -> str:
     """去掉人名前的军职/敬称（英文 U/Daw/General，中文 吴/杜/总统/总司令等），
-    以及被误包进实体的前导冠词。"""
+    以及被误包进实体的前导冠词与结尾所有格。"""
     text = str(value or '').strip()
     text = _EN_HONORIFIC.sub('', text)
     text = _ZH_HONORIFIC.sub('', text)
@@ -72,6 +75,7 @@ def strip_title(value: str) -> str:
     while prev != text:                      # "the acting president" 一类需反复剥
         prev = text
         text = _LEAD_ARTICLE.sub('', text).strip()
+        text = _POSSESSIVE_TAIL.sub('', text).strip()
     return text.strip()
 
 
@@ -83,12 +87,14 @@ def _index() -> Optional[Dict[str, str]]:
         if 'index' in _cache:
             return _cache['index']
         index: Dict[str, str] = {}
+        fields_map: Dict[str, list] = {}
         try:
             payload = json.loads(ALIAS_FILE.read_text(encoding='utf-8'))
         except (OSError, ValueError):
             payload = {}
         for pos, group in enumerate(payload.get('groups') or []):
             gid = '#%d' % pos
+            fields_map[gid] = list(group.get('fields') or [])
             surfaces = [group.get('zh') or ''] + list(group.get('en') or [])
             for surface in surfaces:
                 for variant in _variants(surface):
@@ -96,6 +102,7 @@ def _index() -> Optional[Dict[str, str]]:
                     if len(key) >= 2 and key not in index:
                         index[key] = gid
         _cache['index'] = index
+        _cache['fields'] = fields_map
     return index
 
 
@@ -120,6 +127,20 @@ def canonical_entity(value: str) -> str:
 def alias_size() -> int:
     index = _index() or {}
     return len(index)
+
+
+def alias_fields(value: str) -> set:
+    """命中别名组时返回该组声明的字段集合；未命中或无声明时返回空集。
+
+    用途：spaCy 小模型会把 ASEAN/UK 这类机构与国名标成 GPE/LOC，
+    而别名表在人工核查时已经知道“东盟”属 organizations，拿它反过来纠正输出归类。
+    """
+    gid = canonical_entity(value)
+    if not gid.startswith('#'):
+        return set()
+    if 'fields' not in _cache:
+        return set()
+    return set((_cache['fields'] or {}).get(gid) or ())
 
 
 def reset_cache() -> None:

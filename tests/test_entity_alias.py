@@ -50,6 +50,28 @@ def test_leading_article_is_not_part_of_the_entity():
     assert canonical_entity('Thailand') == canonical_entity('thailand')
 
 
+def test_trailing_possessive_is_stripped_but_mid_string_is_kept():
+    """只剥结尾所有格；中间的 ’s 是名字的一部分，剔了会把现有命中弄坏"""
+    from analyzer.entity_alias import canonical_entity
+
+    assert canonical_entity('Mon State’s') == canonical_entity('Mon State')
+    assert canonical_entity("National Unity Government's") == canonical_entity('National Unity Government')
+    # People’s Defense Force 必须仍然等于 People's Defense Force（原命中不能丢）
+    assert canonical_entity('People’s Defense Force') == canonical_entity("People's Defense Force")
+    assert canonical_entity('People’s Defense Force') != canonical_entity('People Defense Force')
+
+
+def test_alias_fields_reports_declared_category():
+    """别名组已人工核过字段，可用于纠正小模型的错误归类"""
+    from analyzer.entity_alias import alias_fields, reset_cache
+
+    reset_cache()
+    fields = alias_fields('ASEAN')
+    if fields:                       # 表里没收录时不应报错
+        assert 'organizations' in fields
+    assert alias_fields('某个不存在的东西') == set()
+
+
 def test_entity_micro_metrics_counts_cross_language_match(monkeypatch):
     """金标准写中文、系统输出写英文时应计为命中"""
     import analyzer.entity_alias as alias

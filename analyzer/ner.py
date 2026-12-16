@@ -11,6 +11,8 @@ import threading
 from pathlib import Path
 from typing import Dict, List
 
+from analyzer.entity_alias import alias_fields  # noqa: E402
+
 logger = logging.getLogger(__name__)
 
 # 中文 NER：百度 LAC（首选，需 paddlepaddle）
@@ -140,9 +142,100 @@ def _load_role_lexicon() -> Dict[str, tuple]:
     return _role_lexicon_cache
 
 
+def _en_rules_enabled() -> bool:
+    """英文输出治理开关：默认开，设 NER_EN_TIDY=false 可回退做 A/B 对比。"""
+    val = (os.environ.get('NER_EN_TIDY') or '').strip().lower()
+    return val not in ('0', 'false', 'no', 'off')
+
+
+# spaCy 会把这类通用词标成 ORG/GPE（实测 healthcare、Government、States），
+# 它们不是专名，丢弃不会误伤真实体：按分桶统计这些形态的 TP 均为 0。
+EN_GENERIC_WORDS = {
+    'healthcare', 'government', 'states', 'nation', 'people', 'public', 'union',
+    'authority', 'agency', 'department', 'office', 'committee', 'military', 'force',
+    'army', 'party', 'region', 'zone', 'area', 'site', 'camp', 'village', 'town',
+    'city', 'economy', 'sector', 'company', 'industry', 'media', 'news',
+}
+
+
+def _is_generic_single(text: str) -> bool:
+    """只筛单个 token 的通用词；多词串（如 People's Defense Force）不受影响。"""
+    if not _en_rules_enabled():
+        return False
+    toks = str(text or '').split()
+    return len(toks) == 1 and toks[0].lower().strip('.-,') in EN_GENERIC_WORDS
+
+
 def role_lexicon_size() -> Dict[str, int]:
     lex = _load_role_lexicon()
     return {'organizations': len(lex['nt']), 'persons': len(lex['nr'])}
+
+
+# 地名从已人工核查的 gazetteer-v2 派生，不再依赖手抄小表：
+# 实测 63 个县级名里只有 12 个在 JIEBA_GEO_DICT 里（实兑/八莫/密铁拉/彬乌伦全部缺失），
+# 导致新闻地名落点层根本拿不到县名（落点层级分布 L1 490 / L2 32）。
+# 风险控制：2 字名（葡萄/老街/直通）容易撞上普通词，要求附近有行政/地理上下文词；
+# 3 字以上音译名（密铁拉/彬乌伦/木各具）几乎不会与普通词重合，直接匹配。
+GAZETTEER_PATH = Path(__file__).resolve().parent.parent / 'data' / 'static' / 'gazetteer.json'
+# 短名必须与行政词**紧邻**才算地名，不能用±5 字窗口：“市场上新鲜葡萄的零售价”
+# 里的“市”来自“市场”，窗口法会误判；而“葡萄镇区”的“镇”紧接在后，才是真地名。
+_PLACE_BOUND = set('省邦市县区镇')
+_ADMIN_SUFFIXES = ('省', '邦', '市', '县', '区', '州')
+_gazetteer_cache = None
+_gazetteer_lock = threading.Lock()
+
+
+def _load_gazetteer_places() -> Dict[str, tuple]:
+    """懒加载 gazetteer 中文地名；文件缺失时返回空表，不影响原有行为。"""
+    global _gazetteer_cache
+    if _gazetteer_cache is not None:
+        return _gazetteer_cache
+    with _gazetteer_lock:
+        if _gazetteer_cache is None:
+            long_names, short_names = set(), set()
+            try:
+                if GAZETTEER_PATH.exists():
+                    doc = json.loads(GAZETTEER_PATH.read_text(encoding='utf-8'))
+                    for entry in doc.get('entries') or []:
+                        forms = [entry.get('name_zh') or '']
+                        forms += [a for a in (entry.get('aliases') or [])
+                                  if any('\u4e00' <= ch <= '\u9fff' for ch in a)]
+                        for form in forms:
+                            form = (form or '').strip()
+                            if len(form) == 2:
+                                short_names.add(form)
+                            elif len(form) >= 3:
+                                long_names.add(form)
+            except Exception as exc:  # noqa: BLE001
+                logger.warning('[NER] gazetteer 不可用，仅用内置词典: %s', type(exc).__name__)
+            _gazetteer_cache = {'long': tuple(sorted(long_names, key=len, reverse=True)),
+                                'short': tuple(sorted(short_names))}
+    return _gazetteer_cache
+
+
+def gazetteer_lexicon_size() -> Dict[str, int]:
+    g = _load_gazetteer_places()
+    return {'long': len(g['long']), 'short': len(g['short'])}
+
+
+def _gaz_place_enabled() -> bool:
+    """gazetteer 地名注入开关：默认开，设 NER_GAZ_PLACE=false 可回退做 A/B 对比。"""
+    val = (os.environ.get('NER_GAZ_PLACE') or '').strip().lower()
+    return val not in ('0', 'false', 'no', 'off')
+
+
+def _drop_admin_suffix_duplicates(items: List[str]) -> List[str]:
+    """同一地名与其带行政后缀形式同时命中时，只留更完整的写法。
+
+    只处理「实皆 / 实皆省」这种差一个后缀的情况；不同层级（掸邦 / 掸邦北部）
+    不强行合并，因为金标准可能写的就是短形式。
+    """
+    keep = []
+    for a in items:
+        if any(b != a and b.startswith(a) and b[len(a):] in _ADMIN_SUFFIXES for b in items):
+            continue
+        keep.append(a)
+    return keep
 
 
 # 运行时构词规则：静态词典只收得到高频写法，而报道里的机构名长尾极多（“缅甸国家人权委员会”
@@ -486,6 +579,22 @@ class NERExtractor:
                 extract_zh_org_rules(text, entities["organizations"]))
             entities["persons"].extend(
                 extract_zh_person_rules(text, entities["persons"]))
+        # gazetteer 已核译名：长名直接匹配，2 字短名要行政上下文证据才收
+        gaz = _load_gazetteer_places() if _gaz_place_enabled() else {'long': (), 'short': ()}
+        for word in gaz.get('long', ()):
+            if word[0] in text and word in text:
+                entities["locations"].append(word)
+        for word in gaz.get('short', ()):
+            if word[0] not in text:
+                continue
+            for m in re.finditer(re.escape(word), text):
+                before = text[m.start() - 1] if m.start() else ''
+                after = text[m.end()] if m.end() < len(text) else ''
+                if before in _PLACE_BOUND or after in _PLACE_BOUND:
+                    entities["locations"].append(word)
+                    break
+        entities["locations"] = _drop_admin_suffix_duplicates(entities["locations"]) if \
+            _gaz_place_enabled() else entities["locations"]
         for key in entities:
             entities[key] = list(dict.fromkeys(entities[key]))
         return entities
@@ -499,15 +608,26 @@ class NERExtractor:
         entities = {"locations": [], "organizations": [], "persons": []}
 
         for ent in doc.ents:
+            surface = ent.text
+            if _is_generic_single(surface):
+                continue          # “healthcare”“Government” 一类通用词不是专名
+            # 人工核查过的别名组知道这个词属哪个字段（如 ASEAN 是机构不是地名），
+            # 用它纠正 spaCy 小模型的标签；声明不唯一时不强行改，尊重模型判断。
+            declared = alias_fields(surface)
+            if len(declared) == 1:
+                only = next(iter(declared))
+                if only in ("locations", "organizations", "persons"):
+                    entities[only].append(surface)
+                    continue
             # 词典优先：spaCy 小模型常把缅甸地名误判为 PERSON
-            if is_known_en_location(ent.text):
-                entities["locations"].append(ent.text)
+            if is_known_en_location(surface):
+                entities["locations"].append(surface)
             elif ent.label_ in ("GPE", "LOC"):
-                entities["locations"].append(ent.text)
+                entities["locations"].append(surface)
             elif ent.label_ == "ORG":
-                entities["organizations"].append(ent.text)
+                entities["organizations"].append(surface)
             elif ent.label_ == "PERSON":
-                entities["persons"].append(ent.text)
+                entities["persons"].append(surface)
 
         # 去重
         for key in entities:

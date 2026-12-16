@@ -624,6 +624,42 @@ def viirs_series_api():
         return jsonify(success=False, error='夜光序列暂不可用'), 500
 
 
+@app.route("/api/viirs/compare", methods=["GET"])
+def viirs_compare_api():
+    """夜光月度序列与冲突事件数的同屏对照（描述性，不进评分）。
+
+    夜光侧为实验口径；事件侧只统计 CAMEO 14-18 冲突码，且仅在该月确实有入库记录时
+    才计为有效观测（没采到不等于 0 起）。相关系数附置换检验 p 值，不代表因果。
+    """
+    try:
+        from analyzer.viirs_compare import build_compare
+        from analyzer.viirs_indicators import get_series
+        from analyzer.spatial_analysis import locate_event
+        from data.event_store import get_event_store
+
+        region = (request.args.get('region') or 'MMR').strip()
+        if not re.fullmatch(r'[A-Za-z0-9._-]{2,16}', region):
+            return jsonify(success=False, error='region 参数非法'), 400
+        months = request.args.get('months', 48, type=int) or 48
+        months = max(6, min(int(months), 96))
+
+        series = get_series(region)
+        if series.get('status') != 'ok':
+            return jsonify(success=False,
+                           error=series.get('reason', '夜光序列不可用'),
+                           data=series), 503
+
+        events = get_event_store().load(days=months * 31 + 40,
+                                        end_date=request.args.get('end_date'))
+        if region != 'MMR':
+            events = [e for e in events if locate_event(e)[0] == region]
+        data = build_compare(series, events, region=region, max_months=months)
+        return jsonify(success=True, data=data)
+    except Exception as e:
+        logger.error('/api/viirs/compare 失败: %s', type(e).__name__)
+        return jsonify(success=False, error='夜光与事件对照暂不可用'), 500
+
+
 @app.route("/api/viirs/image", methods=["GET"])
 def viirs_image():
     """

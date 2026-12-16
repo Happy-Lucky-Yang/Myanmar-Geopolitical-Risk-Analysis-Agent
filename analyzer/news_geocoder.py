@@ -111,6 +111,61 @@ def match(name):
                       'name_zh': e.get('name_zh'), 'lat': e['lat'], 'lon': e['lon']}}
 
 
+@lru_cache(maxsize=1)
+def _entries_by_id():
+    """id -> entry 快查表，用于判断多个命中是否同属一条父子链。"""
+    doc, _ = _index()
+    return {e['id']: e for e in (doc or {}).get('entries', []) if e.get('id')}
+
+
+def resolve_hits(hits):
+    """多个区划命中时判断能不能落点。
+
+    旧策略是「命中不止一个就整篇丢弃」，实测发现这会让抽取变强时落点反而减少：
+    新闻写“实皆省瑞保县”时省名与县名同时命中，原本能落在省，现在整篇被丢掉。
+
+    新策略：若所有命中都在同一条 parent -> child 链上，说明它们说的是同一个地方，
+    只是详略不同，落**最具体**的那一级；分属不同父级的多个区划才是真歧义，不落点。
+
+    :param hits: {entry_id: (matched_text, entry)}
+    :return: (entry_id, matched_text, entry) 或 None
+    """
+    if not hits:
+        return None
+    if len(hits) == 1:
+        eid, (loc, e) = next(iter(hits.items()))
+        return eid, loc, e
+
+    table = _entries_by_id()
+
+    def info(eid):
+        """优先用 gazetteer 里的完整条目，再用命中时带的字段覆盖。
+
+        match() 返回的 entry 不含 parent，所以链关系必须回查 gazetteer；
+        允许调用方直接传入带 parent 的条目，便于测试与离线复用。
+        """
+        merged = dict(table.get(eid) or {})
+        merged.update((hits.get(eid) or ({}, {}))[1] or {})
+        return merged
+
+    def ancestors(eid):
+        chain, guard, cur = set(), 0, info(eid)
+        while cur.get('parent') and guard < 5:
+            chain.add(cur['parent'])
+            cur = table.get(cur['parent']) or {}
+            guard += 1
+        return chain
+
+    ids = list(hits)
+    # level 越大越具体（1=邦省，2=县区），所以取 max 才是最细的那一级
+    deepest = max(ids, key=lambda i: (info(i).get('level') or 0))
+    others = [i for i in ids if i != deepest]
+    if others and all(i in ancestors(deepest) for i in others):
+        loc, entry = hits[deepest]
+        return deepest, loc, entry
+    return None          # 同层兄弟或互不相关：真歧义，不猜
+
+
 def geocode_news_list(rows, limit_points=300):
     """对一批新闻记录做地名 geocoding。返回 {points, stats, algorithm_version}。
 
@@ -157,8 +212,27 @@ def geocode_news_list(rows, limit_points=300):
                 'url': row.get('url', ''),
             })
             stats['located'] += 1
-        elif ambiguous or len(hits) > 1:
+        elif ambiguous:
             stats['ambiguous'] += 1
+        elif len(hits) > 1:
+            # 省+县同现但同属一条链：落最具体一级，不再整篇丢弃
+            resolved = resolve_hits(hits)
+            if resolved is None:
+                stats['ambiguous'] += 1
+                continue
+            eid, loc, e = resolved
+            points.append({
+                'lat': e['lat'], 'lon': e['lon'], 'level': e['level'],
+                'matched_text': loc, 'matched_name': e.get('name_zh') or e.get('name_en'),
+                'region_id': e['id'],
+                'nesting_resolved': True,
+                'title': str(row.get('title', ''))[:120],
+                'source': row.get('source', ''),
+                'date': str(row.get('published_at') or row.get('pub_time') or '')[:10],
+                'url': row.get('url', ''),
+            })
+            stats['located'] += 1
+            stats['nesting_resolved'] = stats.get('nesting_resolved', 0) + 1
         elif country_only:
             stats['country_only'] += 1
         else:

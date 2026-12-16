@@ -324,11 +324,91 @@ def collect_event(fetcher, crawler, item, half_days, per_event, scan_pages,
     return kept
 
 
+def collect_spread(fetcher, crawler, year, per_year, scan_pages, page_cache, fixed, log):
+    """按年份铺开采：不管清单关键词，只要正文够长、含中文、发表日在该年。
+
+    动机（2026-12-16 实测）：库里尚未用过的中文长文 242 篇全部集中在 2026-08~12 五个月，
+    直接凑批次会让留出集没有时段多样性。
+
+    为什么分窗口：实测每页约跳 44 个文章 ID、每天约 18 个 ID，所以 40 页只能覆盖约 3 个月；
+    单点向后扫会把整年样本全堆在年末。改成年内分 6 个双月窗口各自定位页码轮采。
+    """
+    windows = [((m, m + 1) if m + 1 <= 12 else (m, 12)) for m in (1, 3, 5, 7, 9, 11)]
+    per_window = max(2, per_year // len(windows) + 1)
+    kept, dropped = [], Counter()
+    for m0, m1 in windows:
+        lo = date(year, m0, 1)
+        hi = date(year, m1, min(28, [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m1 - 1]))
+        start_page = locate_page(fetcher, date_to_id(hi), page_cache, fixed)
+        got = 0
+        for offset in range(max(8, scan_pages // 4)):
+            if got >= per_window:
+                break
+            page = start_page + offset
+            if page > PAGE_MAX:
+                break
+            if page not in page_cache:
+                r = fetcher.get(page_url(page))
+                page_cache[page] = parse_list_page(r.text, fixed) if r is not None else []
+            rows = page_cache[page]
+            if not rows:
+                dropped['empty_page'] += 1
+                continue
+            if rows[0][0] < date_to_id(lo) - 400:
+                break
+            for aid, title in rows:
+                if got >= per_window:
+                    break
+                d, parsed = real_date(fetcher, aid, crawler)
+                if d is None:
+                    dropped['no_date'] += 1
+                    continue
+                if not (lo <= d <= hi):
+                    dropped['out_of_window'] += 1
+                    continue
+                content = (parsed or {}).get('content') or ''
+                if len(content) < 500:
+                    dropped['thin_body'] += 1
+                    continue
+                kept.append({
+                    'keylist_seq': 'spread-%s' % year,
+                    'keylist_event': '年度铺开采样',
+                    'keylist_date': d.isoformat(),
+                    'title': parsed['title'],
+                    'pub_time': parsed['pub_time'],
+                    'content': content,
+                    'url': parsed['url'],
+                    'source': '缅甸缅华网',
+                    'source_website': parsed.get('source_website') or '缅甸缅华网',
+                    'author': parsed.get('author', ''),
+                    'language': 'zh',
+                    'word_hits': [],
+                    'char_count': len(content),
+                    'listed_on_page': page,
+                    'crawled_at': datetime.now().isoformat(),
+                })
+                got += 1
+    # 同月不超两篇，把样本在月份上摊开
+    per_month, picked = Counter(), []
+    for row in sorted(kept, key=lambda x: x['pub_time']):
+        if len(picked) >= per_year:
+            break
+        month = row['pub_time'][:7]
+        if per_month[month] >= 2:
+            continue
+        per_month[month] += 1
+        picked.append(row)
+    log.append('年份 %s | 候选 %d | 摊开后保留 %d | 覆盖月份 %d | 丢弃 %s' % (
+        year, len(kept), len(picked), len({r['pub_time'][:7] for r in picked}), dict(dropped)))
+    return picked
+
+
 def promote(out_dir):
     """人工审定后把隔离区数据放行到 DATA_ROOT/raw（带 load_raw_news 认的前缀）。"""
     from utils.config import get_data_paths
     raw = Path(get_data_paths()['raw'])
-    files = sorted(Path(out_dir).glob('keylist_backfill_*.json'))
+    files = sorted(Path(out_dir).glob('keylist_backfill_*.json')) + \
+        sorted(Path(out_dir).glob('keylist_spread_*.json'))
     if not files:
         print('隔离区里没有待放行文件', flush=True)
         return
@@ -362,6 +442,9 @@ def main():
     ap.add_argument('--out', default=str(DEFAULT_OUT))
     ap.add_argument('--dry-run', action='store_true', help='只出计划不落盘')
     ap.add_argument('--promote', action='store_true', help='把已审定数据从隔离区放行到 raw')
+    ap.add_argument('--spread', default=None,
+                    help='年度铺开模式：逗号分隔年份（如 2021,2022,2023,2024），不看清单关键词')
+    ap.add_argument('--per-year', type=int, default=12, help='铺开模式每年目标篇数')
     args = ap.parse_args()
 
     if args.promote:
@@ -381,6 +464,27 @@ def main():
     page_cache, log, all_rows = {}, [], []
     fixed = discover_fixed_ids(fetcher)
     print('识别出分页无关的固定条目 %d 个' % len(fixed), flush=True)
+
+    if args.spread:
+        years = [int(y) for y in re.split(r'[,\s]+', args.spread) if y.strip().isdigit()]
+        print('年度铺开模式：%s，每年目标 %d 篇' % (years, args.per_year), flush=True)
+        for year in years:
+            kept = collect_spread(fetcher, crawler, year, args.per_year,
+                                  args.scan_pages, page_cache, fixed, log)
+            all_rows.extend(kept)
+            print('\n'.join(log[-2:]), flush=True)
+        stamp = datetime.now().strftime('%Y%m%d')
+        data = out_dir / ('keylist_spread_%s.json' % stamp)
+        existing = json.loads(data.read_text(encoding='utf-8')) if data.exists() else []
+        seen = {e.get('url') for e in existing}
+        merged = existing + [r for r in all_rows if r['url'] not in seen]
+        data.write_text(json.dumps(merged, ensure_ascii=False, indent=2), encoding='utf-8')
+        (out_dir / ('spread_report_%s.md' % stamp)).write_text(
+            '# 年度铺开补采 %s\n\n```\n%s\n```\n\n新增 %d 篇，累计 %d 篇\n'
+            % (stamp, '\n'.join(log), len(all_rows), len(merged)), encoding='utf-8')
+        print('铺开补采 %d 篇（累计 %d）写入 %s' % (len(all_rows), len(merged), data), flush=True)
+        print('注意：仍在隔离区，不进 raw、不参与评分；确认后用 --promote 放行。', flush=True)
+        return
 
     print('待处理事件项 %d 个，窗口半宽 %d 天，单项上限 %d 篇' % (
         len(items), args.days, args.per_event), flush=True)

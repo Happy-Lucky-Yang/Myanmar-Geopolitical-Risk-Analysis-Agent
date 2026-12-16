@@ -922,6 +922,58 @@ Content-Type: `text/html`
 
 ---
 
+## 12b. 遥感（VIIRS）接口
+
+| 端点 | 用途 |
+|------|------|
+| `GET /api/viirs/months` | 可用月份列表 |
+| `GET /api/viirs/status` | 数据目录健康状态 |
+| `GET /api/viirs/series?region=MMR` | 月度辐亮度实验序列 |
+| `GET /api/viirs/compare?region=MMR&months=48` | 夜光×冲突事件月度对照 |
+| `GET /api/viirs/image` | 渲染单期夜光图 |
+
+区域参数取 `MMR`（全国）或 GADM 省码。首算约 90 秒（磁盘缓存后秒回）；
+`VIIRS_ROOT` 未配置时返回 503，不伪造数据。
+
+### `/api/viirs/compare` 响应示例（2026-12-13 实测）
+
+```json
+{
+  "success": true,
+  "data": {
+    "region": "MMR",
+    "months": ["2022-09", "…", "2026-08"],
+    "radiance": [0.3136, "…", 0.4001],
+    "events": [null, "…", 63],
+    "event_gaps": ["2022-09", "…"],
+    "flagged_months": {"2025-02": ["无云观测次数偏低（交付声明，未上游溯源）"],
+                        "2025-11": ["J02 卫星切换，跨卫星可比性未认证"]},
+    "correlation": {
+      "pearson_r": 0.0143, "permutation_p": 1.0, "n_pairs": 5,
+      "note": "描述性统计，不代表因果；p 值来自 2000 次双侧置换检验（固定随机种子）…"
+    },
+    "algorithm_version": "viirs-compare-v1",
+    "note": "实验口径，未进入正式评分"
+  }
+}
+```
+
+### 字段说明
+
+| 字段 | 口径 |
+|------|------|
+| `radiance` | 正值有效像元平均辐亮度（nW/cm²/sr），`cf_cvg=0` 按缺测；缺月为 `null`，**不插值** |
+| `events` | 该月 CAMEO 14-18 冲突类事件数；仅当该月**确实有入库记录**才计数 |
+| `event_gaps` | 事件库未覆盖的月份（写成 `null` 而不是 0：没采到不等于零起冲突） |
+| `flagged_months` | 夜光异常月与原因，只标记不修正 |
+| `correlation.permutation_p` | 2000 次双侧置换检验，小样本不假设正态；固定种子可复现 |
+
+> 当前实测只有 5 个月可同时拿到夜光与事件观测（事件库 180 天保留 + 历史断档），
+> 所以 `p=1.0` 且页面会提示“样本太少，相关系数不具备解读价值”。
+> 这是真实限制，不是计算错误；要得到可用结论需先延长事件保留并回补历史。
+
+---
+
 ## 13. 快速测试命令
 以下用于本机免登录模式；共享模式需带会话 Cookie 和 CSRF header。POST分析可能调用已配置的LLM，执行前确认数据可以发送给该服务。
 
