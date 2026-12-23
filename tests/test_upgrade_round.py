@@ -21,7 +21,7 @@ def test_bilateral_endpoint_three_layers():
                         'china_us_rivalry', 'intl_sanction'}
     for k, v in ind.items():
         assert 'value' in v and 'quality' in v and v['name_zh']
-    assert d['structure']['version'] == 'bilateral-trade-v1'
+    assert d['structure']['version'] == 'bilateral-trade-v2'
     assert 'count' in d['policy'] and isinstance(d['policy']['items'], list)
     assert '不进评分' in d['note']
 
@@ -32,7 +32,29 @@ def test_trade_json_contract():
     for rec in doc['records']:
         assert rec['period'] and rec['source'] and rec['confidence'] in ('high', 'medium', 'low')
         assert rec['total'] is None or rec['total'] > 0
+        # 拆项与总额必须自洽：转抄错一个数就会被这条拦住
+        if rec.get('china_export') is not None and rec.get('china_import') is not None:
+            assert abs(rec['china_export'] + rec['china_import'] - rec['total']) <= 0.15, rec['period']
+        # 标 high 的必须能点到原始页面，不能只写“据某来源”
+        if rec['confidence'] == 'high':
+            assert rec.get('url', '').startswith('http'), rec['period']
     assert doc['needs_review']  # 待核对项显式声明
+
+
+def test_trade_json_provenance_covers_every_record():
+    """2026-12-17 核对（P0-0.4）：三条记录都要回得到官方原始页，且并列口径写清。"""
+    doc = json.loads((ROOT / 'data' / 'static' / 'bilateral_trade.json').read_text(encoding='utf-8'))
+    ver = doc['verification']
+    assert ver['checked_at'] and len(ver['sources']) == 3
+    assert all(s['url'].startswith('http') for s in ver['sources'].values())
+    by_period = {r['period']: r for r in doc['records']}
+    for period in ('2024', '2025'):
+        rec = by_period[period]
+        assert rec['confidence'] == 'high', period          # 已回到原始页，不再停留在报道转引
+        assert rec.get('source_detail'), period             # 页面上那句原话要留档
+        assert rec['url'] in {s['url'] for s in ver['sources'].values()}, period
+    # 2024 同比为负、2025 为正，方向写反会被下游面板误读
+    assert by_period['2024']['yoy'] < 0 < by_period['2025']['yoy']
 
 
 def test_news_points_endpoint_stats():

@@ -166,6 +166,9 @@ class DataLoader:
         text = re.sub(r"<[^>]+>", "", text)
         # 2. 去除特殊空白字符
         text = re.sub(r"[\r\t\xa0]+", " ", text)
+        # 2b. 零宽字符直接删掉，不能换成空格：换成空格会把「缅\u200b甸」变成「缅 甸」，
+        # 关键词与实体照样匹配不上。实测 41228 条原始新闻里有 94 条标题带 \u200b。
+        text = re.sub(r"[\u200b\u200c\u200d\u2060\ufeff]", "", text)
         # 3. 合并多余空格
         text = re.sub(r"\s+", " ", text).strip()
         # 4. 去除广告/版权声明等噪声

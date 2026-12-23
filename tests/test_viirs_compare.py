@@ -116,6 +116,129 @@ def test_permutation_p_flags_uninformative_noise():
     assert p is not None and p > 0.05
 
 
+def test_archive_conflict_set_excludes_consequences_and_nonviolence():
+    """人道危机是后果不是行为，外交/经济不算冲突——判错会把相关系数带偏"""
+    from analyzer.viirs_compare import ARCHIVE_CONFLICT_TYPES, ARCHIVE_EXCLUDED_TYPES
+
+    assert set(ARCHIVE_CONFLICT_TYPES) == {'军事冲突', '军事', '武装', '政变', '暴力镇压', '抗议'}
+    assert '人道危机' in ARCHIVE_EXCLUDED_TYPES and '人道危机' not in ARCHIVE_CONFLICT_TYPES
+    assert not (set(ARCHIVE_CONFLICT_TYPES) & set(ARCHIVE_EXCLUDED_TYPES))
+
+
+def test_archive_month_totals_returns_both_conflicts_and_volume():
+    from analyzer.viirs_compare import archive_month_totals
+
+    conflicts, totals = archive_month_totals([
+        {'date': '2024-01-05', 'event_type': '军事冲突'},
+        {'date': '2024-01-20', 'event_type': '军事冲突'},
+        {'date': '2024-01-25', 'event_type': '外交'},
+        {'date': '2024-03-01', 'event_type': '抗议'},
+        {'date': '2024-03-09', 'event_type': '人道危机'},
+        {'date': 'bad-date', 'event_type': '军事冲突'},
+        'not-a-dict',
+    ])
+    assert conflicts['2024-01'] == 2 and totals['2024-01'] == 3
+    assert conflicts['2024-03'] == 1 and totals['2024-03'] == 2
+    assert '2024-02' not in totals, '没收录的月份不得凭空出现'
+    assert '2024-12' not in totals
+
+
+def test_archive_compare_treats_thin_months_as_gaps_not_zero():
+    """本月档案只有 1 条时，“0 起冲突”分不清是真没打还是没收录，必须画成断点"""
+    from analyzer.viirs_compare import build_archive_compare
+
+    v = viirs(['2024-01', '2024-02', '2024-03', '2024-04'], [0.5, 0.45, 0.4, 0.55], flags={})
+    events = [{'date': '2024-01-05', 'event_type': '军事冲突'},
+              {'date': '2024-01-20', 'event_type': '军事冲突'},
+              {'date': '2024-01-25', 'event_type': '外交'},
+              {'date': '2024-02-10', 'event_type': '外交'},
+              {'date': '2024-03-01', 'event_type': '抗议'},
+              {'date': '2024-03-09', 'event_type': '人道危机'},
+              {'date': '2024-03-20', 'event_type': '经济'}]
+    out = build_archive_compare(v, events, max_months=12, min_total=2)
+    assert out['basis'] == 'archive'
+    assert out['events'] == [2, None, 1, None], out['events']
+    assert out['archive_totals'] == [3, None, 3, None]
+    assert out['archive_share'] == [round(2 / 3, 4), None, 0.3333, None]
+    assert out['event_gaps'] == ['2024-02', '2024-04']
+    assert len(out['caveats']) >= 3, '档案口径必须自带限制声明'
+    # 只有两对样本时不给相关系数，不拿 2 点算 r 写进材料
+    assert out['correlation']['n_pairs'] == 2 and out['correlation']['pearson_r'] is None
+
+
+def test_archive_compare_share_version_is_reported_side_by_side():
+    """计数与占比两个版本必须同时给出：占比才能部分剥离档案收录强度的影响"""
+    from analyzer.viirs_compare import build_archive_compare
+
+    months = ['2024-%02d' % m for m in range(1, 8)]
+    events = []
+    for i, m in enumerate(months):
+        events.append({'date': m + '-03', 'event_type': '军事冲突'})
+        events.append({'date': m + '-04', 'event_type': '外交'})
+        events.append({'date': m + '-05', 'event_type': '外交'})
+    out = build_archive_compare(viirs(months, [0.5, 0.48, 0.5, 0.52, 0.47, 0.49, 0.5], flags={}),
+                                events, max_months=12, min_total=2)
+    assert out['correlation']['n_pairs'] == 7
+    assert out['correlation_share']['n_pairs'] == 7
+    assert out['correlation']['note'] != out['correlation_share']['note']
+    assert '收录' in out['correlation']['note']
+
+
+def test_archive_compare_splits_at_satellite_switch():
+    """序列跨过 J01→J02 切换月时必须分段给结果，不能拿一个 r 盖两个传感器。"""
+    from analyzer.viirs_compare import build_archive_compare
+
+    months = (['2024-09', '2024-10', '2024-11'] + ['2025-%02d' % m for m in range(1, 11)]
+              + ['2025-11', '2025-12', '2026-01', '2026-02', '2026-03'])
+    events = []
+    for m in months:
+        events.append({'date': m + '-03', 'event_type': '军事冲突'})
+        events.append({'date': m + '-04', 'event_type': '外交'})
+    out = build_archive_compare(viirs(months, [0.5] * len(months), flags={}), events, min_total=2)
+
+    segs = {s['label']: s for s in out['segments']}
+    assert len(out['segments']) == 2
+    pre, post = segs['切换前（J01）'], segs['切换后（J02）']
+    assert pre['span'] == ['2024-09', '2025-10'] and pre['n_pairs'] == 13
+    assert post['span'] == ['2025-11', '2026-03'] and post['n_pairs'] == 5
+    assert pre['n_pairs'] + post['n_pairs'] == out['correlation']['n_pairs']
+    # 分段后样本不够的那一段必须标成不可解读，而不是照样报个 r 给人看
+    assert pre['sufficient'] is True and post['sufficient'] is False
+    assert any('J01→J02' in c for c in out['caveats'])
+
+
+def test_compare_endpoint_supports_archive_basis_and_flags_region():
+    import app
+
+    client = app.app.test_client()
+    body = client.get('/api/viirs/compare?region=MMR&months=72&basis=archive').get_json()
+    if not body.get('success'):
+        return                                   # 夜光数据未就绪的环境不强行断言
+    d = body['data']
+    assert d['basis'] == 'archive'
+    assert 'correlation_share' in d and 'archive_totals' in d and 'caveats' in d
+    assert len(d['months']) == len(d['events']) == len(d['radiance'])
+    assert 'region_note' not in d
+    # 档案没有省级口径，选了省也要说清楚而不是默默算全国
+    other = client.get('/api/viirs/compare?region=MMR.1_1&months=72&basis=archive').get_json()
+    if other.get('success'):
+        assert 'region_note' in other['data'], '省级请求必须显式告知只按全国统计'
+        # 事件侧是全国计数，夜光侧也必须退回全国序列，否则配出来的是两个不同空间尺度
+        assert other['data']['radiance'] == d['radiance'], '档案口径不得拿省级夜光配全国事件'
+    # 默认口径不变，老前端不传 basis 仍走事件库
+    default = client.get('/api/viirs/compare?region=MMR').get_json()
+    assert default['data']['basis'] == 'gdelt'
+
+
+def test_remote_sensing_exposes_basis_selector():
+    """口径切换得在页面上可选，否则长窗口配对白做"""
+    html = (ROOT / 'templates' / 'remote_sensing.html').read_text(encoding='utf-8')
+    assert 'id="rs-compare-basis"' in html
+    assert "value=\"archive\"" in html
+    assert "basisSel.addEventListener('change'" in html
+    assert 'archive' in html
+
+
 def test_compare_endpoint_contract():
     import app
 

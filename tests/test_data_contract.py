@@ -77,6 +77,20 @@ def test_dedup_preserves_sources_and_does_not_mutate():
     assert "content_hash" not in original[0]
 
 
+def test_clean_text_drops_zero_width_instead_of_spacing_it():
+    """零宽字符必须删掉而不是换成空格。
+
+    实测 41228 条原始新闻里 94 条标题、72 条正文带 U+200B/U+200C（缅华网排版残留）。
+    换成空格会把「缅\u200b甸」变成「缅 甸」，关键词与实体照样匹配不上，等于白洗。
+    """
+    from analyzer.data_loader import DataLoader
+    loader = DataLoader()
+    assert loader.clean_text('缅\u200b甸') == '缅甸'
+    assert loader.clean_text('实皆省\u200c本漂\ufeff县区') == '实皆省本漂县区'
+    assert loader.clean_text('保\u2060守') == '保守'
+    assert loader.clean_text('a\xa0b') == 'a b'          # 不换行空格仍归为空格
+
+
 def test_v2_risk_zero_missing_and_contributions():
     from analyzer.risk_scorer import RiskScorer
     scorer = RiskScorer(weights={"conflict_frequency": .5, "nightlight_change": .5})

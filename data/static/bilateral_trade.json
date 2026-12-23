@@ -1,18 +1,33 @@
 {
-  "version": "bilateral-trade-v1",
+  "version": "bilateral-trade-v2",
   "note": "中缅贸易结构层精编数据（公开官方来源整理）。仅展示背景，不参与风险评分；每条带来源与置信度，定期人工核对更新。",
   "currency": "亿美元",
+  "verification": {
+    "checked_at": "2026-12-17",
+    "method": "逐条回到官方原始页面核对，能核到原始出处的升 high，核不到的保留 medium 并写进 needs_review",
+    "sources": {
+      "mfa": {"name": "中华人民共和国外交部《中国同缅甸的关系》双边关系",
+              "url": "https://www.mfa.gov.cn/web/gjhdq_676201/gj_676203/yz_676205/1206_676788/sbgx_676792/"},
+      "cidca": {"name": "国家国际发展合作署《缅甸国别发展合作情况》（2025-09-30）",
+                "url": "http://www.cidca.gov.cn/20250930/bfa550d28b8b43b098d45a449918d1bc/c.html"},
+      "mofcom": {"name": "商务部《对外投资合作国别（地区）指南·缅甸》（据中国海关统计）",
+                 "url": "https://www.mofcom.gov.cn/dl/gbdqzn/upload/miandian.pdf"}
+    }
+  },
   "records": [
     {
       "period": "2024",
       "period_type": "annual",
       "total": 162.9,
-      "china_export": null,
-      "china_import": null,
-      "yoy": null,
-      "source": "中国海关总署（公开报道转引）",
-      "confidence": "medium",
-      "retrieved": "2026-12-01"
+      "total_precise": 162.83,
+      "china_export": 92.2,
+      "china_import": 70.7,
+      "yoy": -0.223,
+      "source": "国家国际发展合作署（162.9亿）",
+      "source_detail": "国家国际发展合作署《缅甸国别发展合作情况》：2024年中缅贸易额162.9亿美元，中方对缅出口92.2亿美元、自缅进口70.7亿美元；商务部《对外投资合作国别指南·缅甸》据海关统计为162.83亿美元、同比-22.3%（出口92.24、进口70.59）",
+      "url": "http://www.cidca.gov.cn/20250930/bfa550d28b8b43b098d45a449918d1bc/c.html",
+      "confidence": "high",
+      "retrieved": "2026-12-17"
     },
     {
       "period": "2025",
@@ -21,9 +36,13 @@
       "china_export": 113.6,
       "china_import": 80.4,
       "yoy": 0.191,
-      "source": "中国海关总署（公开报道转引，同比+19.1%）",
-      "confidence": "medium",
-      "retrieved": "2026-12-01"
+      "export_yoy": 0.233,
+      "import_yoy": 0.136,
+      "source": "外交部《中国同缅甸的关系》",
+      "source_detail": "外交部双边关系页：2025年中缅双边贸易额194亿美元、同比+19.1%，其中对缅出口113.6亿美元、同比+23.3%，自缅进口80.4亿美元、同比+13.6%",
+      "url": "https://www.mfa.gov.cn/web/gjhdq_676201/gj_676203/yz_676205/1206_676788/sbgx_676792/",
+      "confidence": "high",
+      "retrieved": "2026-12-17"
     },
     {
       "period": "2026-01/2026-07",
@@ -35,17 +54,19 @@
       "source": "中国外交部《中国同缅甸的关系》官方页面（对缅出口+17%，自缅进口+41.1%）",
       "url": "https://www.mfa.gov.cn/web/gjhdq_676201/gj_676203/yz_676205/1206_676788/sbgx_676792/",
       "confidence": "high",
-      "retrieved": "2026-12-01"
+      "retrieved": "2026-12-01",
+      "verified": "2026-12-17 在外交部原页复核，六项数值（130.4/71.6/58.8 与 +26.7%/+17%/+41.1%）逐项一致"
     }
   ],
   "context": {
-    "china_rank": "中国是缅甸第一大贸易伙伴",
+    "china_rank": "中国是缅甸第一大贸易伙伴（外交部原文：我国连续多年是缅最大贸易伙伴）",
     "dependence_note": "中国占缅甸对外贸易总额约三分之一（估算口径，待 UN Comtrade / 商务部《缅甸贸易指南》逐年核实）",
     "corridor": "中缅经济走廊（CMEC）：昆明—曼德勒—仰光/皎漂 三端支撑布局",
     "structure_note": "中国对缅出口以机电、纺织原料为主；自缅进口以农产品、矿产、水产为主（商务部贸易指南口径）"
   },
   "needs_review": [
-    "2024/2025 年度数为公开报道转引，正式引用前以海关总署或 UN Comtrade 原始数据核对",
+    "2023 年度数没有直接官方口径，仅由商务部 2024 年同比 -22.3% 反推约 209.6 亿美元，属派生值故未列入 records",
+    "2024 总额两个官方口径并列：国际发展合作署 162.9 亿、商务部据海关统计 162.83 亿，页面展示取 162.9",
     "缅方贸易依存度比例未获得逐年官方序列，暂以定性+估算表述"
   ]
 }

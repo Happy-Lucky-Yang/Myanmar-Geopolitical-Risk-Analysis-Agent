@@ -8,7 +8,11 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/shell.css') }}?v=dropdown-1">
     <link rel="icon" type="image/svg+xml" href="/static/images/favicon.svg">
     <style>
-        .rs-page { max-width: 1200px; margin: 0 auto; padding: 24px; }
+        /* body 是 flex 容器，main 作为 flex item 默认 flex-basis:auto，
+           基准宽度会按内容（含 ECharts 已绘好的固定宽 canvas）算到 1200；
+           而 shell.css 的 main{width:100%} 只在 ≤1023px 生效，1024~1279 这一段没人管，
+           于是整页被顶到 1200 出现横向滚动。显式给 width + min-width:0 堵住这个区间。 */
+        .rs-page { max-width: 1200px; width: 100%; min-width: 0; margin: 0 auto; padding: 24px; }
         .rs-hero { margin-bottom: 24px; }
         .rs-hero h1 { font-size: 28px; font-weight: 600; color: var(--ink); margin: 0 0 8px; }
         .rs-hero p { color: var(--ink-2); font-size: 14px; line-height: 1.7; max-width: 72ch; margin: 0; }
@@ -120,6 +124,12 @@
         <div class="rs-meta" id="rs-compare-card" {% if not rs_status.healthy %}hidden{% endif %}>
             <h3>夜光 × 冲突事件月度对照（描述性 · 不代表因果）</h3>
             <p class="rs-note">柱子是该月入库的冲突类事件数（CAMEO 14-18），折线是同期平均辐亮度。事件只在「该月确实有入库记录」时才计数；没采到不等于 0 起，缺月画成断点而不是补零。</p>
+            <p class="rs-note">事件口径
+                <select id="rs-compare-basis" style="font-size:12px">
+                    <option value="gdelt">实时事件库（CAMEO 14-18，受 180 天保留限制）</option>
+                    <option value="archive">人工标注历史档案（2020-2025，482 条）</option>
+                </select>
+            </p>
             <div id="rs-compare-chart" style="width:100%;height:340px"></div>
             <p class="rs-note" id="rs-compare-note"></p>
         </div>
@@ -279,20 +289,24 @@
         }
     }
 
-    async function loadCompareChart(region) {
+    async function loadCompareChart(region, basis) {
         const seq = ++rsCompareSeq;
         const el = document.getElementById('rs-compare-chart');
         const note = document.getElementById('rs-compare-note');
+        const basisSel = document.getElementById('rs-compare-basis');
+        const useBasis = basis || (basisSel && basisSel.value) || 'gdelt';
         if (!el || !note) return;
         note.textContent = '正在读取夜光与事件对照…';
         try {
             const resp = await fetch('/api/viirs/compare?region=' + encodeURIComponent(region || 'MMR')
-                + '&months=48');
+                + '&basis=' + encodeURIComponent(useBasis)
+                + '&months=' + (useBasis === 'archive' ? 72 : 48));
             const json = await resp.json();
             if (seq !== rsCompareSeq) return;
             if (!json.success) { note.textContent = '对照不可用：' + (json.error || '未知错误'); return; }
             const d = json.data;
             const corr = d.correlation || {};
+            const evName = d.basis === 'archive' ? '档案冲突条数' : '冲突事件数';
             if (!rsCompareChart) rsCompareChart = echarts.init(el);
             rsCompareChart.setOption({
                 tooltip: { trigger: 'axis', formatter: function (ps) {
@@ -303,7 +317,7 @@
                     if (fl) s += '<br><b>夜光标记：</b>' + fl.join('；');
                     return s;
                 } },
-                legend: { data: ['冲突事件数', '平均辐亮度'], textStyle: { fontSize: 11 } },
+                legend: { data: [evName, '平均辐亮度'], textStyle: { fontSize: 11 } },
                 grid: { left: 56, right: 56, top: 36, bottom: 28 },
                 xAxis: { type: 'category', data: d.months, axisLabel: { fontSize: 10 } },
                 yAxis: [
@@ -312,7 +326,7 @@
                       splitLine: { show: false } }
                 ],
                 series: [
-                    { name: '冲突事件数', type: 'bar', data: d.events,
+                    { name: evName, type: 'bar', data: d.events,
                       itemStyle: { color: '#c0574f', opacity: 0.75 } },
                     { name: '平均辐亮度', type: 'line', yAxisIndex: 1, data: d.radiance,
                       showSymbol: true, symbolSize: 4, connectNulls: false, lineStyle: { width: 2 } }
@@ -330,7 +344,15 @@
             if ((corr.n_pairs || 0) < 12) {
                 txt += ' · 样本太少，相关系数不具备解读价值';
             }
-            note.textContent = txt + '。' + (corr.note || '');
+            if (d.basis === 'archive') {
+                const cs = d.correlation_share || {};
+                txt += ' · 占比口径 r=' + (cs.pearson_r == null ? '—' : cs.pearson_r)
+                    + ' · p=' + (cs.permutation_p == null ? '—' : cs.permutation_p
+                        + '（剥离档案收录强度的影响）');
+                if (d.region_note) txt += ' · ' + d.region_note;
+            }
+            note.textContent = txt + '。' + (corr.note || '')
+                + (d.basis === 'archive' ? ' 口径提醒：' + (d.caveats || []).join('；') + '。' : '');
         } catch (e) {
             if (seq !== rsCompareSeq) return;
             note.textContent = '对照请求失败：' + e.message;
@@ -340,6 +362,8 @@
     // 页面加载时自动渲染最新月份，主图先出、再加载画廊（服务端串行出图）
     document.addEventListener('DOMContentLoaded', async () => {
         if (!rsHealthy) return;
+        const basisSel = document.getElementById('rs-compare-basis');
+        if (basisSel) basisSel.addEventListener('change', () => loadCompareChart('MMR', basisSel.value));
         await loadViirsImage();
         loadGallery();
         loadSeriesRegions();

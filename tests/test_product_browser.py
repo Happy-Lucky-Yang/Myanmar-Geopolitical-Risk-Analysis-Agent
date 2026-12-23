@@ -2,6 +2,7 @@
 import json
 import pytest
 from tests.test_browser_contracts import page
+from tests.test_home_redesign import assert_no_horizontal_overflow
 from tests.test_product_features import catalog
 
 pytestmark=pytest.mark.browser
@@ -26,7 +27,7 @@ def test_literature_pages_links_empty_and_mobile(page,catalog,monkeypatch):
     page.click('#catalog-results summary')
     assert '暂无已审核开放全文' in page.locator('#catalog-results').inner_text()
     page.set_viewport_size({'width':390,'height':844})
-    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+2')
+    assert_no_horizontal_overflow(page)
     assert not errors
 
 
@@ -61,6 +62,28 @@ def test_literature_out_of_order_and_error(page,catalog,monkeypatch):
     assert page.locator('#catalog-next').is_disabled()
 
 
+def test_remote_sensing_no_overflow_in_wide_band(page):
+    """1024~1279 这一段不能有整页横向滚动。
+
+    shell.css 的 main{width:100%} 只在 ≤1023px 生效；而 body 是 flex 容器，
+    .rs-page 默认 flex-basis:auto 会按内容（含已绘好的 ECharts 固定宽 canvas）
+    算到 max-width 1200，于是 1024/1100 视口下整页被顶到 1200。
+    2026-12-17 实测到该缺陷后修了 .rs-page，本用例把这段宽度区间钉住。
+    """
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.goto('http://offline.test/remote-sensing')
+    page.wait_for_selector('main.rs-page')
+    try:
+        page.wait_for_selector('#rs-compare-chart canvas', timeout=15000)
+    except Exception:  # noqa: BLE001 - 夜光数据未就绪的环境没有画布，仍继续查布局
+        pass
+    for width in (1280, 1200, 1100, 1024):
+        page.set_viewport_size({'width': width, 'height': 900})
+        assert_no_horizontal_overflow(page)
+    assert not errors
+
+
 def test_grouped_navigation_visual_hierarchy_and_mobile_overflow(page):
     errors=[]
     page.on('pageerror',lambda error:errors.append(str(error)))
@@ -79,7 +102,7 @@ def test_grouped_navigation_visual_hierarchy_and_mobile_overflow(page):
     page.set_viewport_size({'width':390,'height':844})
     for path in ('/dashboard','/graph?days=30&end_date=2026-03-31','/literature'):
         page.goto('http://offline.test'+path)
-        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+2')
+        assert_no_horizontal_overflow(page)
     assert not errors
 
 
@@ -155,7 +178,7 @@ def test_tech_theme_reduced_motion_contrast_and_mobile_layout(page):
         assert min(ratios) >= 4.5
     for width in (1440, 1280, 1024, 768, 390):
         page.set_viewport_size({'width': width, 'height': 900})
-        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2')
+        assert_no_horizontal_overflow(page)
         assert page.locator('.nav-telemetry').is_visible() == (width >= 1280)
 
 
@@ -219,7 +242,7 @@ def test_multisource_fold_read_only_and_responsive(page,monkeypatch,tmp_path):
     assert page.locator('#risk-panel-body tbody tr').count()==12
     for width in (1440,1024,390):
         page.set_viewport_size({'width':width,'height':900})
-        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+2')
+        assert_no_horizontal_overflow(page)
     page.select_option('#panel-frequency','annual')
     page.wait_for_function("document.querySelectorAll('#risk-panel-body tbody tr').length===5")
     assert not errors

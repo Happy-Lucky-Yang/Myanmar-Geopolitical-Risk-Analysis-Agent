@@ -929,7 +929,7 @@ Content-Type: `text/html`
 | `GET /api/viirs/months` | 可用月份列表 |
 | `GET /api/viirs/status` | 数据目录健康状态 |
 | `GET /api/viirs/series?region=MMR` | 月度辐亮度实验序列 |
-| `GET /api/viirs/compare?region=MMR&months=48` | 夜光×冲突事件月度对照 |
+| `GET /api/viirs/compare?region=MMR&months=48&basis=gdelt\|archive` | 夜光×冲突事件月度对照（两种事件口径） |
 | `GET /api/viirs/image` | 渲染单期夜光图 |
 
 区域参数取 `MMR`（全国）或 GADM 省码。首算约 90 秒（磁盘缓存后秒回）；
@@ -971,6 +971,45 @@ Content-Type: `text/html`
 > 当前实测只有 5 个月可同时拿到夜光与事件观测（事件库 180 天保留 + 历史断档），
 > 所以 `p=1.0` 且页面会提示“样本太少，相关系数不具备解读价值”。
 > 这是真实限制，不是计算错误；要得到可用结论需先延长事件保留并回补历史。
+
+### `basis=archive`：人工标注历史档案口径（2026-12-17 新增）
+
+GDELT 事件库补不回历史月度窗口（只提供 15 分钟粒度滚动文件，无按月导出），
+所以第二条口径改用团队已标注的 482 条历史事件档案（2020-01~2025-12）。
+
+```json
+{
+  "success": true,
+  "data": {
+    "region": "MMR", "basis": "archive",
+    "months": ["2020-08", "…", "2026-07"],
+    "radiance": [0.31, "…", 0.40],
+    "events": [1, null, "…"],
+    "archive_totals": [4, null, "…"],
+    "archive_share": [0.25, null, "…"],
+    "event_gaps": ["2026-01", "…"],
+    "correlation": {"pearson_r": -0.1399, "permutation_p": 0.2914, "n_pairs": 61, "note": "…"},
+    "correlation_share": {"pearson_r": -0.0299, "permutation_p": 0.8196, "n_pairs": 61, "note": "…"},
+    "algorithm_version": "viirs-compare-archive-v1",
+    "caveats": ["档案为精选汇编而非全量普查…", "该月档案收录不足 2 条时判为未覆盖，不写 0", "…"]
+  }
+}
+```
+
+| 字段 | 口径 |
+|------|------|
+| `events` | 该月档案中属冲突类（军事冲突/军事/武装/政变/暴力镇压/抗议）的条数；人道危机不计（它是后果不是行为） |
+| `archive_totals` | 该月档案收录总量，用来区分“真没冲突”与“没收录”；不足 `min_total`（默认 2）的月份写 `null` |
+| `archive_share` | 冲突条数 ÷ 该月档案总量，在一定程度上剥离收录强度影响 |
+| `correlation` / `correlation_share` | 分别对计数与占比做 Pearson r + 置换检验，两个版本必须同时看 |
+| `segments` | 按 2025-11 J01→J02 卫星切换分段的同套统计（`span`/`n_pairs`/`sufficient`）；不足 12 对标为不可解读 |
+| `region_note` | 档案只到国家级口径（实测 482 条里仅 64 条 location 能对上省邦名），选了省也不会默默算全国 |
+
+> 2026-12-17 实测：可比月份从 6 对提升到 **61 对**（其中 60 对落在切换前的 J01 同源区间，
+> 切换后只有 1 对、标为不可解读），但计数口径 r=-0.14（p=0.29）、
+> 占比口径 r=-0.03（p=0.82），**都达不到显著**。结论只能写到“月度粒度上看不出关联”，
+> 不能反过来声称“灯光与冲突无关”：全国平均辐亮度会把局部变暗稀释掉，
+> 而档案冲突事件集中在若开/掸邦。要检验局部关联得靠 ACLED 授权后的省级序列。
 
 ---
 
