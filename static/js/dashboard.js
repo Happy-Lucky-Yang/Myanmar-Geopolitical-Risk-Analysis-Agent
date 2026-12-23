@@ -169,6 +169,20 @@ function renderDataCoverage(snapshot) {
     html += '<p>最新日新闻立场构成：' + escapeHtml(Object.entries(counts).map(([k,v]) => (labels[k] || k) + ' ' + v + '条').join('；') || '该旧记录未保存立场构成，不能猜测') + '</p>';
     (snapshot.warnings || []).forEach(w => { html += '<p class="muted-note">' + escapeHtml(w) + '</p>'; });
     document.getElementById('data-coverage').innerHTML = html;
+    // 系统自检：依赖/新鲜度/被挡能力一次说清；失败时明确报错，不静默留空
+    fetch('/api/system/selfcheck').then(r => r.json()).then(resp => {
+        var el = document.getElementById('data-coverage');
+        if (!resp.success || !resp.data) { el.innerHTML += '<p class="muted-note">系统自检读取失败。</p>'; return; }
+        var d = resp.data, f = d.data_freshness || {};
+        var line = '<p>系统自检：' + escapeHtml(d.overall === 'ok' ? '正常' : '降级')
+            + '；日风险最新 ' + escapeHtml(f.daily_risk_latest || '—') + '（' + escapeHtml(String(f.daily_risk_days ?? '—')) + ' 个业务日）'
+            + '；GDELT ' + escapeHtml(String(f.gdelt_events ?? '—')) + ' 条 / 水位 ' + escapeHtml(String(f.gdelt_watermark || '—'))
+            + '；文献 ' + escapeHtml(String(f.literature_records ?? '—')) + ' 条；夜光 ' + escapeHtml(String(f.viirs_months ?? '—')) + ' 期。</p>';
+        line += '<p>被挡能力：' + escapeHtml((d.blocked_capabilities || []).map(b => b.capability).join('、') || '无') + '（逐条原因与解锁条件见 /api/system/selfcheck）。</p>';
+        el.innerHTML += line;
+    }).catch(() => {
+        document.getElementById('data-coverage').innerHTML += '<p class="muted-note">系统自检接口不可用。</p>';
+    });
 }
 
 /* ================= 态势主视觉：风险仪表 + 逐日条码 ================= */
