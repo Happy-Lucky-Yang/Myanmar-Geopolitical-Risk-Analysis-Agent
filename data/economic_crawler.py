@@ -49,6 +49,7 @@ _DEFAULT_INDICATORS = {
 }
 
 # 缓存有效期 (秒) -- 经济数据变化较慢, 30天刷新
+# 默认值，实际以 config.yaml 的 economic.cache_days 为准（见 _cache_ttl）
 _CACHE_TTL = 30 * 24 * 3600
 
 
@@ -329,6 +330,18 @@ class EconomicCrawler:
         except Exception as e:
             logger.warning(f"[Economic] 缓存写入失败: {e}")
 
+    def _cache_ttl(self) -> int:
+        """缓存有效期（秒），读 economic.cache_days。
+
+        以前这个配置项写了却没人读，改它不会生效；现在接上，
+        默认值等于原先硬编码的 30 天，不改变现有行为。
+        """
+        try:
+            days = float(((self._cfg or {}).get('economic') or {}).get('cache_days') or 0)
+        except (TypeError, ValueError):
+            days = 0
+        return int(days * 24 * 3600) if days > 0 else _CACHE_TTL
+
     def _is_cache_valid(self) -> bool:
         """检查缓存是否在有效期内"""
         fetched = self._cache.get("fetched_at")
@@ -336,7 +349,7 @@ class EconomicCrawler:
             return False
         try:
             fetch_time = datetime.fromisoformat(fetched)
-            return (datetime.now() - fetch_time).total_seconds() < _CACHE_TTL
+            return (datetime.now() - fetch_time).total_seconds() < self._cache_ttl()
         except Exception:
             return False
 

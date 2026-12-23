@@ -628,11 +628,15 @@ def viirs_series_api():
 def viirs_compare_api():
     """夜光月度序列与冲突事件数的同屏对照（描述性，不进评分）。
 
-    夜光侧为实验口径；事件侧只统计 CAMEO 14-18 冲突码，且仅在该月确实有入库记录时
-    才计为有效观测（没采到不等于 0 起）。相关系数附置换检验 p 值，不代表因果。
+    夜光侧为实验口径。事件侧两种口径，由 basis 切换：
+    - gdelt（默认）：只统计 CAMEO 14-18 冲突码，且仅在该月确实有入库记录时才
+      计为有效观测（没采到不等于 0 起）；受 180 天保留策略限制，历史月份是断的。
+    - archive：人工标注历史事件档案（2020-2025，482 条），按中文事件类目判定冲突类，
+      能凑出长窗口月度配对，但档案是精选汇编、只到国家级口径。
+    相关系数附置换检验 p 值，不代表因果。
     """
     try:
-        from analyzer.viirs_compare import build_compare
+        from analyzer.viirs_compare import build_archive_compare, build_compare
         from analyzer.viirs_indicators import get_series
         from analyzer.spatial_analysis import locate_event
         from data.event_store import get_event_store
@@ -642,12 +646,29 @@ def viirs_compare_api():
             return jsonify(success=False, error='region 参数非法'), 400
         months = request.args.get('months', 48, type=int) or 48
         months = max(6, min(int(months), 96))
+        basis = (request.args.get('basis') or 'gdelt').strip().lower()
 
         series = get_series(region)
         if series.get('status') != 'ok':
             return jsonify(success=False,
                            error=series.get('reason', '夜光序列不可用'),
                            data=series), 503
+
+        if basis == 'archive':
+            from data.historical_events import get_historical_events
+            # 档案只到国家级：事件侧是全国计数，夜光侧就必须也用全国序列。
+            # 拿省级夜光去配全国冲突数，相关系数算得出来但语义是错的。
+            arc_series = series if region == 'MMR' else get_series('MMR')
+            if arc_series.get('status') != 'ok':
+                return jsonify(success=False,
+                               error=arc_series.get('reason', '全国夜光序列不可用'),
+                               data=arc_series), 503
+            archive = get_historical_events().get_events()
+            data = build_archive_compare(arc_series, archive, region='MMR', max_months=months)
+            if region != 'MMR':
+                data['region_note'] = ('档案口径只到国家级：已改用全国夜光序列配全国档案计数，'
+                                       f'请求的 region={region} 未生效')
+            return jsonify(success=True, data=data)
 
         events = get_event_store().load(days=months * 31 + 40,
                                         end_date=request.args.get('end_date'))
@@ -1570,7 +1591,18 @@ def spatial_grid_map():
 # 文献知识库接口（一期：元数据检索；源表属私密资料，索引本地缓存）
 # ============================================================
 
-def _kb_limit(default=20, cap=200):
+def _kb_limit(default=None, cap=200):
+    """检索条数：显式传参 > config 的 knowledge_base.default_page_size > 20。
+
+    这个配置项以前没人读，改它不会生效；现在接上，默认值仍是原来的 20。
+    """
+    if default is None:
+        try:
+            from utils.config import load_config
+            default = int(((load_config() or {}).get('knowledge_base') or {})
+                          .get('default_page_size') or 20)
+        except (TypeError, ValueError, Exception):  # noqa: BLE001 - 配置读不到就用默认
+            default = 20
     try:
         n = int(request.args.get('limit', default))
     except (TypeError, ValueError):

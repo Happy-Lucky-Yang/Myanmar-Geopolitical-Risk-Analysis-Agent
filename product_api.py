@@ -1,6 +1,6 @@
 """独立产品 Blueprint；默认关闭新增能力，旧业务 API 不受影响。"""
 from flask import Blueprint, jsonify, render_template, request
-from utils.product_features import enabled, flags
+from utils.product_features import enabled, flags, unwired
 
 bp = Blueprint('product', __name__)
 
@@ -17,7 +17,9 @@ def guide_page():
 
 @bp.get('/api/product/status')
 def product_status():
-    return jsonify(success=True, data=flags())
+    """开关状态。data 保持原有扁平结构不变；unwired 额外标出“列在清单里但还没接线”
+    的开关，避免调用方把“未启用”误读成“打开就生效”。"""
+    return jsonify(success=True, data=flags(), unwired=unwired())
 
 
 @bp.get('/api/view-options')

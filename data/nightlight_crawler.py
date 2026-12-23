@@ -28,6 +28,7 @@ def _get_cache_file() -> str:
 MYANMAR_COUNTRY_CODE = "MMR"
 
 # 缓存有效期 (秒) -- 月度数据, 7天刷新一次即可
+# 默认值，实际以 config.yaml 的 nightlight.cache_days 为准（见 _cache_ttl）
 _CACHE_TTL = 7 * 24 * 3600
 
 # 缅甸平均纬度/经度 (用于 NOAA 查询)
@@ -232,6 +233,19 @@ class NightlightCrawler:
         except Exception as e:
             logger.warning(f"[Nightlight] 缓存写入失败: {e}")
 
+    def _cache_ttl(self) -> int:
+        """缓存有效期（秒）。
+
+        config.yaml 里早就写了 nightlight.cache_days，但此前没有任何代码读它——
+        改这个值不会有任何效果，属于静默失效的配置旋钮。现在接上，
+        默认值与原先的硬编码一致，所以不改变现有行为。
+        """
+        try:
+            days = float(((self._cfg or {}).get('nightlight') or {}).get('cache_days') or 0)
+        except (TypeError, ValueError):
+            days = 0
+        return int(days * 24 * 3600) if days > 0 else _CACHE_TTL
+
     def _is_cache_valid(self) -> bool:
         """检查缓存是否在有效期内"""
         if not isinstance(self._cache, dict) or self._cache.get('quality') != 'proxy':
@@ -242,7 +256,7 @@ class NightlightCrawler:
         try:
             fetch_time = datetime.fromisoformat(fetched)
             age = (datetime.now() - fetch_time).total_seconds()
-            return 0 <= age < _CACHE_TTL
+            return 0 <= age < self._cache_ttl()
         except Exception:
             return False
 

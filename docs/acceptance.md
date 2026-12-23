@@ -46,6 +46,34 @@ pytest 只使用 `DATA_ROOT` 临时目录、不存在的 `ENV_FILE` 与默认禁
 其中2项为本轮新增多源面板事务/迁移测试；不能算集成通过。结果文件为 gitignored 的 `logs/risk4-final.xml`。
 不再误采 `idlelib` / `site-packages` 第三方测试而报 collection error。
 
+### 测试基线更新（2026-12-17，venv312 全量）
+
+上面 482/466 是 12 月首页重构那一轮的记录，按原样保留不回写。本轮
+`python -m pytest -q` 收集 **632 个用例**，**616 通过、16 跳过、20 条警告（326.49 秒）**。
+16 项跳过仍为 15 项缺独立 PostGIS 测试库 + 1 项 Windows 符号链接限制，不能算集成通过。
+本轮新增 17 项：`tests/test_viirs_compare.py` 夜光×冲突档案口径 7 项（含跨卫星分段）、
+`tests/test_upgrade_round.py` 贸易数据溯源 2 项、`tests/test_data_contract.py` 零宽字符清洗 1 项、
+`tests/test_product_browser.py` 遥感页 1024~1279 宽视口无横向滚动 1 项、
+`tests/test_weight_sensitivity.py` 权重表自洽/扰动可复现/门槛判定 6 项。
+同轮把 `test_product_browser.py` 里 4 处裸写的溢出断言迁到已有的
+`assert_no_horizontal_overflow()` 有界等待 helper（阈值未变，仍会报出实际 sw/vw）。
+
+### 测试基线更新（2026-12-18，venv312 全量）
+
+`python -m pytest -q` 收集 **645 个用例**，**629 通过、16 跳过、20 条警告（435.11 秒）**。
+跳过构成不变。本轮再新增 13 项：`tests/test_indicator_discriminant.py` 区分效度 4 项、
+`tests/test_geocoder_levels.py` 同名跨层级不判歧义 4 项、`tests/test_wiring_hygiene.py`
+接线卫生 4 项、`tests/test_entity_alias.py` 英文地名纠正实际依赖别名表 1 项。
+同日实测指标区分效度 conflict_frequency vs sentiment_avg = Pearson -0.2566（n=270），
+低于 0.80 高重叠警戒线；另三项指标（event_severity / nightlight_change / refugee_change）
+逐日值全为 0，属覆盖缺口而非效度问题。
+
+全站 GET 端点巡检（取 Flask url_map，不手写路径）：56 个 GET 端点全部响应正常，
+仅 `/api/workspace/{briefings/latest,conversations,preferences}` 返回 503——
+这是 `ENABLE_WORKSPACE` 默认关闭且无共享库时的设计行为，不是故障。
+`/api/bilateral` 结构层已读到 `bilateral-trade-v2`；`/api/map/news_points?days=120`
+为 300 点（L1 187 / L2 113），与 2026-12-16 的县级精度改造结果一致。
+
 ## 本轮多源升级验收
 - `tests/test_risk_multisource.py`：ACLED类型/去重/死亡缺测、λ与μ未审定阻断、SE时段均值、OFAC按法律措施去重、SDN只核对当前对象、IDMC存量与流量分离、VIIRS同源同比、月年不补点、固定基准手算、来源版本冲突、受控OAuth刷新、主机/重定向/限流、CLI默认预演和目标确认。
 - 租约回归验证reserve复用开始/提交前守卫及普通Web事务；来源事件候选不自动合并、同稿不算独立出处、输入版本变化使确认失效。

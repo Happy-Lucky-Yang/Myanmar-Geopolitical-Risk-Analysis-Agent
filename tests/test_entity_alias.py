@@ -5,6 +5,24 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def test_en_township_rescue_comes_from_alias_table_not_hardcoded_list():
+    """英文缅甸地名不被当成人名，靠的是 entity_aliases.json，不是 ner 里那张 95 条硬编码表。
+
+    2026-12-18 实测：给 analyzer/ner.py 的 is_known_en_location 追加 gazetteer 派生词形后，
+    全量落点 A/B 一字不差（located 569、L1 376 / L2 193、nesting_resolved 155 全同）。
+    原因是 _extract_en 先走 alias_fields() 判定并 continue，硬编码表根本轮不到。
+    这条测试把真实依赖钉住：一旦别名表被裁剪，英文镇区名会静默退回 spaCy 的错误标签，
+    而那张硬编码表看上去仍然“存在且没动”。
+    """
+    from analyzer.ner import EN_GEO_GAZETTEER, alias_fields
+
+    names = ['Bhamo', 'Magwe', 'Pakokku', 'Shwebo', 'Kyaukme', 'Mindat', 'Putao', 'Thandwe']
+    for name in names:
+        assert sorted(alias_fields(name) or []) == ['locations'], name
+        # 这些名字不在内置硬编码表里，证明起作用的是别名表而不是它
+        assert ' '.join(name.lower().split()) not in EN_GEO_GAZETTEER, name
+
+
 def test_alias_collapses_cross_language_forms():
     from analyzer.entity_alias import canonical_entity, reset_cache
 

@@ -78,6 +78,26 @@ def _index():
     return doc, lookup
 
 
+def _same_chain(cands):
+    """多个候选是否同名且处在同一条 parent->child 链上（同一地方的不同层级）。"""
+    if len({c.get('name_en') for c in cands}) != 1:
+        return False
+    ids = {c['id'] for c in cands}
+    table = _entries_by_id()
+
+    def ancestors(entry):
+        chain, guard, cur = set(), 0, entry
+        while cur.get('parent') and guard < 6:
+            chain.add(cur['parent'])
+            cur = table.get(cur['parent']) or {}
+            guard += 1
+        return chain
+
+    deepest = max(cands, key=lambda c: c.get('level') or 0)
+    others = ids - {deepest['id']}
+    return bool(others) and others <= ancestors(deepest)
+
+
 def match(name):
     """单个地名 → 匹配结果。status: located/country_level/ambiguous/no_match/empty"""
     n = normalize(name)
@@ -102,6 +122,11 @@ def match(name):
             uniq_zh = {(c.get('name_zh') or c.get('name_en')) for c in cands}
             if len(uniq_zh) == 1:
                 cands = [sorted(cands, key=lambda c: c['id'])[0]]
+            elif _same_chain(cands):
+                # 同一个写法既是县名又是它下辖的镇区名（如 Kyauktaw）：
+                # 这不是两个地方，是同一地方的详略写法。落到最稳的上级，
+                # 不因为多了一层收录就把原本能落的稿件判成歧义。
+                cands = [sorted(cands, key=lambda c: (c.get('level') or 0, c['id']))[0]]
             else:
                 return {'status': 'ambiguous', 'name': name,
                         'candidates': [c['id'] for c in cands[:6]]}

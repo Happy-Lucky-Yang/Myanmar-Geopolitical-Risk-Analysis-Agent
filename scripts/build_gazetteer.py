@@ -95,9 +95,18 @@ def _entry(feature, level):
     nl = props.get(f'NL_NAME_{level}')
     if nl and isinstance(nl, str):
         aliases.update(_split_variants(nl))
+    parent = (props.get('GID_2') if level == 3
+              else props.get('GID_1') if level == 2 else None)
     entry = {'id': gid, 'level': level, 'name_en': name_en,
              'lat': round(pt.y, 5), 'lon': round(pt.x, 5),
-             'parent': props.get('GID_1') if level == 2 else None}
+             'parent': parent}
+    if level == 3:
+        # 镇区中文译名尚未迳行核查，不给机器初稿；沿用 2026-12-02 那套人工流程
+        entry['name_zh'] = ''
+        entry['needs_review'] = True
+        aliases.discard(name_en)
+        entry['aliases'] = sorted(a for a in aliases if a)
+        return entry
     if level == 1:
         zh = PROVINCE_EN2CN.get(name_en, '')
         entry['name_zh'] = zh
@@ -127,14 +136,27 @@ def _entry(feature, level):
 
 
 def main():
+    import argparse
+
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('--l3', action='store_true',
+                    help='额外收录 GADM 第三级镇区（仅英文名，中文译名待人工核查）')
+    args = ap.parse_args()
+
     entries = []
     for feat in load_boundaries(1)['features']:
         entries.append(_entry(feat, 1))
     for feat in load_boundaries(2)['features']:
         entries.append(_entry(feat, 2))
-    doc = {'version': 'gazetteer-v2',
-           'source': 'GADM 4.1 (L1/L2) + 中英别名（县级中文译名已人工核查）',
-           'note': '仅缅甸境内省级/县级；国家级地名由 news_geocoder 黑名单排除。坐标为行政区代表点。',
+    if args.l3:
+        entries.extend(_entry(feat, 3) for feat in load_boundaries(3)['features'])
+    version = 'gazetteer-v3' if args.l3 else 'gazetteer-v2'
+    doc = {'version': version,
+           'source': ('GADM 4.1 (L1/L2/L3) + 中英别名（省邦与县级中文译名已人工核查，'
+                      '镇区只收录英文写法）' if args.l3 else
+                      'GADM 4.1 (L1/L2) + 中英别名（县级中文译名已人工核查）'),
+           'note': '仅缅甸境内省级/县级' + ('/镇级' if args.l3 else '') +
+                   '；国家级地名由 news_geocoder 黑名单排除。坐标为行政区代表点。',
            'review': {'reviewed_at': '2026-12-02', 'scope': '县级译名 63 条',
                       'accepted': 51, 'corrected': 12,
                       'basis': '缅甸地名译名核查表_已核查.docx（队友人工核查）',
@@ -143,7 +165,9 @@ def main():
     out = ROOT / 'data' / 'static' / 'gazetteer.json'
     out.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding='utf-8')
     l1 = sum(1 for e in entries if e['level'] == 1)
-    print(f'gazetteer: {len(entries)} entries (L1={l1}, L2={len(entries)-l1}) -> {out}')
+    l2 = sum(1 for e in entries if e['level'] == 2)
+    l3 = sum(1 for e in entries if e['level'] == 3)
+    print(f'gazetteer: {len(entries)} entries (L1={l1}, L2={l2}, L3={l3}) -> {out}')
     print('sample L1:', json.dumps(entries[0], ensure_ascii=False)[:200])
 
 
