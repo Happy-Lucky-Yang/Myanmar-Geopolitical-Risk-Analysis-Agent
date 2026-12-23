@@ -10,34 +10,32 @@ data.event_store - GDELT 缅甸事件累积库（追加持久化）
 KDE 侧可对多信源互证事件加权，实现"相互印证真实性"。
 
 存储：DATA_ROOT/processed/gdelt_event_store.json
-保留策略：超过 keep_days（默认 180 天）的事件自动修剪。
+保留策略：**不修剪**。事件库是历史档案，KDE 与长窗口分析依赖多年数据；
+时间范围只在查询时（load(days=...)）生效，不改变持久化资料。
+（曾有 keep_days/_prune_locked 的修剪设计，与上述档案语义冲突且从未接线，
+2026-12-24 审计后删除，避免“声明了保留期却不执行”的误导。）
 """
 import os
 import json
 import logging
 import threading
-from datetime import datetime, timedelta
+from datetime import datetime
 from typing import Dict, List, Optional
 from copy import deepcopy
 from utils.data_contract import business_date, time_window, fingerprint, json_safe, utc_now
 
 logger = logging.getLogger(__name__)
 
-# 默认保留天数（缅甸事件日均约 30 条，180 天约 5~6 千条，JSON 约 1MB）
-DEFAULT_KEEP_DAYS = 180
-
 
 class EventStore:
-    """GDELT 事件累积库（线程安全，原子写入）"""
+    """GDELT 事件累积库（线程安全，原子写入；历史档案不修剪）"""
 
-    def __init__(self, persist_path: str = None,
-                 keep_days: int = DEFAULT_KEEP_DAYS):
+    def __init__(self, persist_path: str = None):
         from storage.repository import get_repository
         self._repository = get_repository()
         self._watermark = None
         self._load_error = False
         self._lock = threading.Lock()
-        self._keep_days = keep_days
         if persist_path is None:
             from utils.config import get_data_paths
             persist_path = os.path.join(
@@ -138,23 +136,6 @@ class EventStore:
     def _fingerprint(ev: Dict) -> str:
         """无 event_id 时的去重指纹：日期+位置+事件码"""
         return fingerprint(ev)
-
-    def _prune_locked(self):
-        """修剪超过保留期的事件"""
-        cutoff = (datetime.now() - timedelta(days=self._keep_days)
-                  ).strftime("%Y%m%d")
-        before = len(self._events)
-        kept = []
-        kept_ids = set()
-        for ev in self._events:
-            if ev.get("date", "") >= cutoff:
-                kept.append(ev)
-                kept_ids.add(ev.get("event_id")
-                             or self._fingerprint(ev))
-        self._events = kept
-        self._ids = kept_ids
-        if len(kept) < before:
-            logger.info(f"[EventStore] 修剪 {before - len(kept)} 条过期事件")
 
     def _save_locked(self):
         try:

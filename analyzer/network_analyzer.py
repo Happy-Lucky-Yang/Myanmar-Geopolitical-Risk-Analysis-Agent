@@ -328,24 +328,6 @@ class NetworkAnalyzer:
                 G.add_edge(left, right, **{k: v for k, v in edge.items() if k not in {'source', 'target'}})
         return G
 
-    def _build_from_seed_data(self, G):
-        """从预置种子数据构建图 (Neo4j 不可用时的降级方案)"""
-        try:
-            from data.kg_seeder import SEED_ENTITIES, SEED_RELATIONSHIPS
-
-            for entity in SEED_ENTITIES:
-                props = entity.get("properties", {}).copy()
-                props["entity_type"] = entity["type"]  # 避免与 networkx 'type' 关键字冲突
-                G.add_node(entity["name"], **props)
-
-            for rel in SEED_RELATIONSHIPS:
-                props = rel.get("properties", {}).copy()
-                props["relation_type"] = rel["type"]  # 避免冲突
-                G.add_edge(rel["source"], rel["target"], **props)
-
-        except ImportError:
-            logger.warning("[Network] kg_seeder 不可用")
-
     def _detect_communities(self, nx, G) -> List[Dict]:
         """社区检测"""
         communities = []

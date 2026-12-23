@@ -42,7 +42,6 @@ class EventDensityAnalyzer:
         # 缅甸事件实测多为单信源但多篇报道，故互证信号以报道数补充。
         self._min_sources = int(config.get("min_sources", 1))
         self._verified_boost = float(config.get("verified_boost", 1.25))
-        self._mask_paths = None  # 惰性加载国界掩膜
         self._bandwidth_km = float(config.get("bandwidth_km", 50))
         self._color_max = float(config.get("color_max_per_km2_day", 0.001))
         if not np.isfinite(self._bandwidth_km) or self._bandwidth_km <= 0 or not np.isfinite(self._color_max) or self._color_max <= 0:
@@ -52,25 +51,6 @@ class EventDensityAnalyzer:
     # ============================================================
     # 国界掩膜（GADM L0）
     # ============================================================
-
-    def _get_mask_paths(self):
-        """构建国界多边形路径（忽略内环孔洞，国界场景影响可忽略）"""
-        if self._mask_paths is None:
-            from matplotlib.path import Path
-            from data.admin_boundaries import load_boundaries
-
-            feat = load_boundaries(0)["features"][0]
-            geom = feat["geometry"]
-            polys = (geom["coordinates"]
-                     if geom["type"] == "MultiPolygon"
-                     else [geom["coordinates"]])
-            paths = []
-            for poly in polys:
-                ring = np.asarray(poly[0])[:, :2]  # 外环 (lon, lat)
-                if len(ring) >= 3:
-                    paths.append(Path(ring))
-            self._mask_paths = paths
-        return self._mask_paths
 
     def _inside_country(self, lonlat: np.ndarray) -> np.ndarray:
         """判定 (lon, lat) 点集是否位于缅甸国境（任一边界多边形内）"""

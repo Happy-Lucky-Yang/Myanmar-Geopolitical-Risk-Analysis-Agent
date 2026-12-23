@@ -285,36 +285,6 @@ class GDELTCrawler:
     # CSV 管线：增量水位线 + 事件累积库
     # ============================================================
 
-    def _watermark_path(self) -> str:
-        return os.path.join(self._processed_dir, "gdelt_csv_state.json")
-
-    def _load_watermark(self) -> Optional[datetime]:
-        """读取 CSV 增量水位线（上次成功处理到的批次时间戳）"""
-        path = self._watermark_path()
-        if not os.path.exists(path):
-            return None
-        try:
-            with open(path, "r", encoding="utf-8") as f:
-                ts = json.load(f).get("last_batch_ts", "")
-            return datetime.strptime(ts, "%Y%m%d%H%M%S")
-        except Exception as e:
-            logger.warning(f"[GDELT Crawler] 水位线读取失败: {e}")
-            return None
-
-    def _save_watermark(self, ts: datetime):
-        """保存 CSV 增量水位线（原子写入）"""
-        try:
-            payload = {
-                "last_batch_ts": ts.strftime("%Y%m%d%H%M%S"),
-                "updated_at": datetime.now().isoformat(timespec="seconds"),
-            }
-            tmp = self._watermark_path() + ".tmp"
-            with open(tmp, "w", encoding="utf-8") as f:
-                json.dump(payload, f, ensure_ascii=False)
-            os.replace(tmp, self._watermark_path())
-        except Exception as e:
-            logger.warning(f"[GDELT Crawler] 水位线保存失败: {e}")
-
     def _csv_pipeline(self, timespan_days: int) -> Optional[Dict]:
         """
         CSV 直连管线：增量拉取 → 累积库去重入库 → 窗口指标聚合

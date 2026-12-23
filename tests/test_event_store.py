@@ -71,7 +71,7 @@ def test_load_filters_by_days(store_path):
 
 
 def test_history_retained_and_window_filters_old_events(store_path):
-    store = EventStore(persist_path=store_path, keep_days=30)
+    store = EventStore(persist_path=store_path)
     today = business_date(utc_now())
     store.append([
         _ev("1", today.strftime("%Y%m%d")),
@@ -100,3 +100,19 @@ def test_corrupted_file_degrades_gracefully(store_path):
         f.write("{not valid json")
     store = EventStore(persist_path=store_path)
     assert store.stats()["total"] == 0  # 损坏文件不崩溃，空库启动
+
+
+def test_event_store_is_an_archive_and_never_prunes(store_path):
+    """事件库是历史档案：超期事件也必须保留，时间范围只在查询时生效。
+
+    2026-12-24 审计发现旧版文档声称"keep_days 自动修剪"但 _prune_locked 从未接线；
+    若真接线会删掉 2016 年以来的历史（KDE/长窗口分析依赖），与既有
+    test_history_retained 的刻意契约冲突。现删除修剪设计并锁住档案语义。
+    """
+    today = business_date().isoformat().replace("-", "")
+    old = (business_date() - timedelta(days=2000)).isoformat().replace("-", "")
+    store = EventStore(persist_path=store_path)
+    store.append([_ev("old", old), _ev("new", today)])
+    assert store.stats()["total"] == 2
+    assert {ev["event_id"] for ev in store.load()} == {"old", "new"}
+    assert len(store.load(days=30)) == 1  # 窗口只影响查询，不影响持久化
