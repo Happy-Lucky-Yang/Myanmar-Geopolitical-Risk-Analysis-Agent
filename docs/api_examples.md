@@ -1065,3 +1065,21 @@ curl "http://localhost:5000/api/map?days=7" -o map.html
 # GDELT 事件数据
 curl "http://localhost:5000/api/gdelt?days=7"
 ```
+
+---
+
+## 附：代码中存在但**未接前端/未接任何端点**的分析能力
+
+> 2026-12-24 审计（见 `docs/代码审计与升级记录_20261224.md` E1b）。
+> 这些是对外分析能力或文档承诺，**保留但不代表已上线**；不要据代码存在声称功能可用。
+
+| 能力 | 位置 | 状态说明 |
+|---|---|---|
+| STL 季节分解 | `analyzer/trend.py::stl_decompose` | 未接端点；趋势页只用移动平均+回归+七日预测 |
+| 加权移动平均 | `analyzer/trend.py::weighted_moving_average` | 未接端点 |
+| 情感批量/聚合 | `analyzer/sentiment.py::analyze_batch / aggregate_sentiment` | 未接端点；情感仅逐条入评分 |
+| GDP 增速 / 贸易变化 | `data/economic_crawler.py::get_gdp_growth / get_trade_change` | 未接端点；且报告契约不出现 World Bank 代理源名称 |
+| 历史事件时间线 | `data/historical_events.py::get_event_timeline` | 未接端点；历史档案页用列表而非时间线 |
+| 动态改权重 | `analyzer/risk_scorer.py::update_weights` | 未接端点；权重改动须走配置与版本，不提供运行时改权 |
+| 外部数据加载/保存 | `analyzer/data_loader.py::load_external_data / save_processed` | 未接端点；数据进出走 pipeline 与 import_data |
+| 知识库热重载 | `analyzer/knowledge_base.py::reload` | 未接端点；索引变更需重启或显式脚本 |
