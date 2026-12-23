@@ -86,13 +86,19 @@ def test_viirs_series_rejects_bad_region():
 def test_gazetteer_file_contract():
     doc = json.loads((ROOT / 'data' / 'static' / 'gazetteer.json').read_text(encoding='utf-8'))
     entries = doc['entries']
-    assert doc['version'] == 'gazetteer-v2'
-    assert len(entries) == 78
+    assert doc['version'] == 'gazetteer-v3'
+    assert len(entries) == 364
     for e in entries:
-        assert e['id'] and e['name_en'] and e['level'] in (1, 2)
+        assert e['id'] and e['name_en'] and e['level'] in (1, 2, 3)
         assert isinstance(e['lat'], float) and isinstance(e['lon'], float)
     l1 = [e for e in entries if e['level'] == 1]
     assert all(e['name_zh'] for e in l1)  # 省级中文映射全覆盖
+    # 镇区层只收英文名：中文译名未经人工核查前不得填，且必须挂到县级父级
+    l3 = [e for e in entries if e['level'] == 3]
+    assert len(l3) == 286
+    assert all(not e['name_zh'] and e['needs_review'] for e in l3)
+    l2_ids = {e['id'] for e in entries if e['level'] == 2}
+    assert all(e['parent'] in l2_ids for e in l3)
 
 
 def test_map_page_has_news_layer_control():

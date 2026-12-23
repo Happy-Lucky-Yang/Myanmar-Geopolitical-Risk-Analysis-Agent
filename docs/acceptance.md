@@ -58,6 +58,14 @@ pytest 只使用 `DATA_ROOT` 临时目录、不存在的 `ENV_FILE` 与默认禁
 同轮把 `test_product_browser.py` 里 4 处裸写的溢出断言迁到已有的
 `assert_no_horizontal_overflow()` 有界等待 helper（阈值未变，仍会报出实际 sw/vw）。
 
+### 测试基线更新（2026-12-23，venv312 全量 + 独立 PostGIS 测试库）
+
+`python -m pytest -q` 收集 **646 个用例**，**645 通过、1 跳过、0 失败（819.27 秒）**。
+本轮起了一个**专用 PostGIS 测试容器**（postgis/postgis:16-3.5，独立端口 55432、
+独立 `mmr_geo_test` 库，不碰生产 compose），原先跳过的 **15 项 PostGIS 集成测试全部通过**；
+仅剩 1 项 Windows 符号链接限制跳过。测试库连接需显式提供
+`POSTGIS_TEST_URL` + `POSTGIS_TEST_CONFIRM`，未提供时仍按 skip 处理、不算集成通过。
+
 ### 测试基线更新（2026-12-18，venv312 全量）
 
 `python -m pytest -q` 收集 **645 个用例**，**629 通过、16 跳过、20 条警告（435.11 秒）**。

@@ -79,9 +79,12 @@ def _index():
 
 
 def _same_chain(cands):
-    """多个候选是否同名且处在同一条 parent->child 链上（同一地方的不同层级）。"""
-    if len({c.get('name_en') for c in cands}) != 1:
-        return False
+    """多个候选是否处在同一条 parent->child 链上（同一地方的不同层级）。
+
+    不要求规范名相同：GADM 旧拼写与现代拼写本来就不一致（L2 Lasho / L3 Lashio），
+    而它们指向同一个地方。只要链关系成立就足以判定，再要求同名反而会
+    把这类正当的旧/新拼写对误判为歧义。不同父级的同名兄弟仍会被拦下。
+    """
     ids = {c['id'] for c in cands}
     table = _entries_by_id()
 
@@ -123,8 +126,9 @@ def match(name):
             if len(uniq_zh) == 1:
                 cands = [sorted(cands, key=lambda c: c['id'])[0]]
             elif _same_chain(cands):
-                # 同一个写法既是县名又是它下辖的镇区名（如 Kyauktaw）：
-                # 这不是两个地方，是同一地方的详略写法。落到最稳的上级，
+                # 同一个写法既是县名又是它下辖的镇区名（如 Kyauktaw），
+                # 或同一地方的旧/新拼写分属两级（Lasho / Lashio）：
+                # 这不是两个地方，是同一地方的详略/拼写差异。落到最稳的上级，
                 # 不因为多了一层收录就把原本能落的稿件判成歧义。
                 cands = [sorted(cands, key=lambda c: (c.get('level') or 0, c['id']))[0]]
             else:

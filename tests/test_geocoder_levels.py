@@ -27,6 +27,13 @@ FIXTURE = {
          'lat': 18.0, 'lon': 95.0, 'parent': 'MMR.1_1', 'aliases': [], 'needs_review': False},
         {'id': 'MMR.3.3_1', 'level': 2, 'name_en': 'Samsen', 'name_zh': 'B县',
          'lat': 17.0, 'lon': 96.0, 'parent': None, 'aliases': [], 'needs_review': False},
+        # 同一地方的旧/新拼写分属两级（GADM 旧名 Lasho / 现代名 Lashio）
+        {'id': 'MMR.13.4_1', 'level': 2, 'name_en': 'Lasho', 'name_zh': '腊戍',
+         'lat': 22.9, 'lon': 97.7, 'parent': 'MMR.1_1', 'aliases': ['Lashio'],
+         'needs_review': False},
+        {'id': 'MMR.13.4.2_1', 'level': 3, 'name_en': 'Lashio', 'name_zh': '',
+         'lat': 22.95, 'lon': 97.75, 'parent': 'MMR.13.4_1', 'aliases': [],
+         'needs_review': True},
     ],
 }
 
@@ -60,6 +67,17 @@ def test_true_siblings_remain_ambiguous(fixture_gazetteer):
     m = fixture_gazetteer.match('Samsen')
     assert m['status'] == 'ambiguous', m
     assert len(m['candidates']) == 2
+
+
+def test_old_and_modern_spelling_across_levels_is_not_ambiguous(fixture_gazetteer):
+    """L2 旧拼写 Lasho 与 L3 现代拼写 Lashio 是同一地方，不得判歧义。
+
+    2026-12-23 切 v3 时实测到：_same_chain 若额外要求规范名相同，
+    会把这类正当的旧/新拼写对误判为 ambiguous，把原本能落的稿件丢掉。
+    """
+    m = fixture_gazetteer.match('Lashio')
+    assert m['status'] == 'located', m
+    assert m['entry']['level'] == 2 and m['entry']['name_en'] == 'Lasho'
 
 
 def test_nesting_still_prefers_the_deepest_level(fixture_gazetteer):

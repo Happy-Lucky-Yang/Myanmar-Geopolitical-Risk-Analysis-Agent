@@ -49,9 +49,12 @@ def test_reviewed_translations_and_legacy_aliases():
     assert match('德穆')['entry']['name_en'] == 'Tamu'
     assert match('吉灵庙')['entry']['name_en'] == 'Kalemyo'
     doc = json.loads(GAZETTEER_PATH.read_text(encoding='utf-8'))
-    assert doc['version'] == 'gazetteer-v2'
+    assert doc['version'] == 'gazetteer-v3'
     assert doc['review']['accepted'] == 51 and doc['review']['corrected'] == 12
     assert not [e for e in doc['entries'] if e['level'] == 2 and e['needs_review']]
+    # L3 镇区只收英文写法，中文译名待人工核查，不得给机器初稿
+    l3 = [e for e in doc['entries'] if e['level'] == 3]
+    assert l3 and all(e['needs_review'] and not e['name_zh'] and e['parent'] for e in l3)
 
 
 def test_match_prefers_province_over_district():
@@ -119,4 +122,4 @@ def test_semantic_and_version_labels():
     r = geocode_news_list([_news('x', ['仰光'])])
     assert '不是事件发生地' in r['semantic']
     assert r['algorithm_version'] == 'news-geocoder-v1'
-    assert r['gazetteer_version'] == 'gazetteer-v2'
+    assert r['gazetteer_version'] == 'gazetteer-v3'
