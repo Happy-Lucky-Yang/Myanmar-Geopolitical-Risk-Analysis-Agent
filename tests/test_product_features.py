@@ -9,6 +9,7 @@ from analyzer.knowledge_base import KnowledgeBase
 from analyzer.literature_catalog import browse, public_record, safe_link, overview
 from analyzer.risk_assistant import auto_eligibility, validated_answer, generate_answer, SECTIONS
 from data.un_news_crawler import parse_article, article_links, allowed_url, UNNewsCrawler
+from utils.data_contract import RISK_VERSION
 
 
 @pytest.fixture
@@ -125,7 +126,7 @@ def test_un_news_redirect_block_and_rate_limit():
 
 def history():
     return [{'date':(date(2026,1,14)-timedelta(days=i)).isoformat(), 'risk_score':60 if i<7 else 20,
-             'algorithm_version':'risk-v2','details':{'indicator_coverage':.8,'weights_used':{'a':1}}} for i in range(14)]
+             'algorithm_version':RISK_VERSION,'details':{'indicator_coverage':.8,'weights_used':{'a':1}}} for i in range(14)]
 
 
 def test_auto_thresholds_reject_stale_sparse_or_mixed():
@@ -135,7 +136,7 @@ def test_auto_thresholds_reject_stale_sparse_or_mixed():
     assert not auto_eligibility(rows[:5],date(2026,1,14))[0]
     rows[0]['algorithm_version']='risk-v3'
     assert not auto_eligibility(rows,date(2026,1,14))[0]
-    rows[0]['algorithm_version']='risk-v2';rows[0]['details']['weights_used']={'b':1}
+    rows[0]['algorithm_version']=RISK_VERSION;rows[0]['details']['weights_used']={'b':1}
     assert not auto_eligibility(rows,date(2026,1,14))[0]
 
 

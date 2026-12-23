@@ -5,13 +5,13 @@ import json
 import pytest
 
 from analyzer.alert_monitor import AlertMonitor
-from utils.data_contract import business_date
+from utils.data_contract import RISK_VERSION, business_date
 
 
 def records(scores, end=None):
     end = end or business_date()
     return [{'date': (end - timedelta(days=len(scores) - i - 1)).isoformat(),
-             'risk_score': value, 'run_kind': 'existing', 'algorithm_version': 'risk-v2',
+             'risk_score': value, 'run_kind': 'existing', 'algorithm_version': RISK_VERSION,
              'sources': ['fixture'], 'sample_count': 3, 'region': 'MMR',
              'details': {'indicator_coverage': 0.55, 'data_status': 'partial'}}
             for i, value in enumerate(scores)]
