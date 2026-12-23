@@ -103,12 +103,66 @@ def load_config(config_path: str = None) -> dict:
     with open(config_path, "r", encoding="utf-8") as f:
         cfg = yaml.safe_load(f)
 
+    _validate_config(cfg, config_path)
+
     # 密钥安全: .env 加载 + 环境变量覆盖
     _load_env_file()
     _apply_env_overrides(cfg)
 
     _config_cache = cfg
     return _config_cache
+
+
+def _validate_config(cfg, config_path: str) -> None:
+    """启动即校验配置结构，错配置快速失败并说清原因。
+
+    此前空文件/类型错会到运行期才以难懂的 AttributeError/TypeError 爆掉；
+    这里只校验“结构与类型”，不校验业务取值（业务取值由各模块自行校验）。
+    """
+    if cfg is None:
+        raise ValueError(f"配置文件为空: {config_path}")
+    if not isinstance(cfg, dict):
+        raise ValueError(f"配置根节点必须是映射(mapping)，实际为 {type(cfg).__name__}: {config_path}")
+
+    weights = cfg.get("risk_weights")
+    if weights is not None:
+        if not isinstance(weights, dict) or not weights:
+            raise ValueError("risk_weights 必须是非空映射")
+        for key, val in weights.items():
+            if not isinstance(val, (int, float)) or isinstance(val, bool) or val < 0:
+                raise ValueError(f"risk_weights[{key}] 必须是非负数，实际为 {val!r}")
+        if sum(weights.values()) <= 0:
+            raise ValueError("risk_weights 之和必须大于零")
+
+    keywords = cfg.get("conflict_keywords")
+    if keywords is not None:
+        if not isinstance(keywords, dict):
+            raise ValueError("conflict_keywords 必须是映射")
+        for lang in ("zh", "en"):
+            val = keywords.get(lang)
+            if val is not None and (not isinstance(val, list)
+                                    or any(not isinstance(w, str) for w in val)):
+                raise ValueError(f"conflict_keywords.{lang} 必须是字符串列表")
+
+    scheduler = cfg.get("scheduler")
+    if scheduler is not None and not isinstance(scheduler, dict):
+        raise ValueError("scheduler 必须是映射")
+    if isinstance(scheduler, dict) and "boot_crawl" in scheduler \
+            and not isinstance(scheduler["boot_crawl"], bool):
+        raise ValueError("scheduler.boot_crawl 必须是布尔值")
+
+    for section, key in (("knowledge_base", "default_page_size"),):
+        block = cfg.get(section)
+        if isinstance(block, dict) and key in block:
+            val = block[key]
+            if not isinstance(val, int) or isinstance(val, bool) or val <= 0:
+                raise ValueError(f"{section}.{key} 必须是正整数，实际为 {val!r}")
+    for section, key in (("nightlight", "cache_days"), ("economic", "cache_days")):
+        block = cfg.get(section)
+        if isinstance(block, dict) and key in block:
+            val = block[key]
+            if not isinstance(val, (int, float)) or isinstance(val, bool) or val <= 0:
+                raise ValueError(f"{section}.{key} 必须是正数，实际为 {val!r}")
 
 
 def reset_config():

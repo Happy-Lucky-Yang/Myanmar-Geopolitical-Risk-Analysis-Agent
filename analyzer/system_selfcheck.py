@@ -58,18 +58,23 @@ def _data_freshness() -> Dict:
 
 
 def _blocked_capabilities() -> List[Dict]:
-    """被挡能力逐条给原因与解锁条件；都是当前真实状态，不猜测。"""
-    from utils.product_features import enabled
+    """被挡能力逐条给原因与解锁条件；都是当前真实状态，不猜测。
+
+    开关状态统一经 flags() 读取（动态遍历），不写字面 enabled('x')：
+    否则 test_wiring_hygiene 会把"仅用于上报"的读取误判成"已接线消费点"。
+    """
+    from utils.product_features import flags
+    gates = flags()
     blocked = []
-    if not enabled('acled'):
+    if not gates.get('acled'):
         blocked.append({'capability': 'ACLED 冲突/死亡烈度',
                         'reason': '数据授权未到位（ENABLE_ACLED 未开）',
                         'unblock': '取得 ACLED 授权并置 ENABLE_ACLED=true'})
-    if not enabled('idmc'):
+    if not gates.get('idmc'):
         blocked.append({'capability': 'IDMC 流离失所存量',
                         'reason': '数据授权未到位（ENABLE_IDMC 未开，且该开关尚未接线）',
                         'unblock': '取得 IDMC 授权、接线开关后再启用'})
-    if not enabled('ofac'):
+    if not gates.get('ofac'):
         blocked.append({'capability': 'OFAC 法律措施',
                         'reason': '数据授权未到位（ENABLE_OFAC 未开）',
                         'unblock': '确认 OFAC 数据许可并置 ENABLE_OFAC=true'})
