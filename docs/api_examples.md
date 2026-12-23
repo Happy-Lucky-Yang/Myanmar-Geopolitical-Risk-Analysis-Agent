@@ -531,6 +531,37 @@ Content-Type: `text/html`
 
 > 以下接口由 `product_api.py` Blueprint 提供。文献相关接口需 `ENABLE_LITERATURE=true`。
 
+### `GET /api/system/selfcheck`
+
+系统自检：依赖、数据新鲜度、功能开关、被挡能力一次说清。只读、无网络调用，无需登录。
+被挡能力逐条给原因与解锁条件，不用"暂不可用"糊弄。
+
+#### 响应示例（字段摘要）
+
+```json
+{
+  "success": true,
+  "data": {
+    "overall": "ok",
+    "dependencies": {"required": {}, "optional": {}, "resources": {}},
+    "data_freshness": {
+      "daily_risk_days": 279, "daily_risk_latest": "2026-12-23",
+      "gdelt_events": 4773, "gdelt_watermark": "20261223091500",
+      "literature_records": 1122, "viirs_months": 79, "viirs_status": "ok"
+    },
+    "feature_gates": {"literature": true, "viirs": true},
+    "unwired": {"viirs": "…", "idmc": "…"},
+    "blocked_capabilities": [
+      {"capability": "ACLED 冲突/死亡烈度",
+       "reason": "数据授权未到位（ENABLE_ACLED 未开）",
+       "unblock": "取得 ACLED 授权并置 ENABLE_ACLED=true"}
+    ]
+  }
+}
+```
+
+读不到日风险序列时 `overall` 为 `degraded`（不假装 ok）。
+
 ### `GET /api/product/status`
 
 返回所有功能开关状态。无需登录。

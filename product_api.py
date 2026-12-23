@@ -22,6 +22,19 @@ def product_status():
     return jsonify(success=True, data=flags(), unwired=unwired())
 
 
+@bp.get('/api/system/selfcheck')
+def system_selfcheck():
+    """系统自检：依赖、数据新鲜度、开关、被挡能力一次说清。
+
+    只读、无网络调用；被挡能力逐条给原因与解锁条件，不用“暂不可用”糊弄。
+    """
+    try:
+        from analyzer.system_selfcheck import run_selfcheck
+        return jsonify(success=True, data=run_selfcheck())
+    except Exception as exc:  # noqa: BLE001
+        return jsonify(success=False, error='自检失败: %s' % exc), 500
+
+
 @bp.get('/api/view-options')
 def view_options():
     from data.admin_boundaries import get_province_features, PROVINCE_EN2CN
