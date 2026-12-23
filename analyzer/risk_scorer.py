@@ -382,16 +382,29 @@ class RiskScorer(LegacyRiskScorer):
                "sentiment_avg": 1 - sum(sentiments) / len(sentiments) if sentiments else None,
                "nightlight_change": None, "refugee_change": None, "event_severity": None}
         quality = {k: "derived" if v is not None else "missing" for k, v in raw.items()}
-        # 外部数据必须声明真实观测质量；未声明的代理值不进入正式评分。
+        # 外部数据必须显式声明质量；未声明的代理值不进入正式评分。
+        # observed 与 derived 都可进（与 calculate_risk_score 的门一致），
+        # 但 derived 会在结果里标明来源与节奏，便于追问。
         ext = external_data or {}
+        external_inputs = {}
         for key in ("nightlight_change", "refugee_change", "event_severity"):
             observation = ext.get(key)
-            if isinstance(observation, dict) and observation.get("quality") == "observed" and finite_number(observation.get("value")):
+            if (isinstance(observation, dict)
+                    and observation.get("quality") in {"observed", "derived"}
+                    and finite_number(observation.get("value"))):
                 value = observation["value"]
                 raw[key] = max(0.0, -value) if key == "nightlight_change" else value
-                quality[key] = "observed"
+                quality[key] = observation["quality"]
+                external_inputs[key] = {"quality": observation["quality"],
+                                        "source": observation.get("source", ""),
+                                        "cadence": observation.get("cadence", "")}
+            else:
+                external_inputs[key] = {"quality": "missing",
+                                        "source": observation.get("source", "") if isinstance(observation, dict) else "",
+                                        "note": "未声明质量或未提供，保持缺测"}
         result = self.calculate_risk_score(self.normalize_indicators(raw, historical_data), quality)
         result.update(news_count=len(news), raw_indicators=raw, conflict_count=count, gdelt_used=False,
+                      external_inputs=external_inputs,
                       sentiment_samples=len(sentiments), metric_description="去重报道的关键词比例与情感，不等于独立事件频次")
         # 异常值标记：极端分需人工复核；单样本日评分不稳定。告警汇总由 pipeline 负责。
         risk_score = result.get("risk_score")

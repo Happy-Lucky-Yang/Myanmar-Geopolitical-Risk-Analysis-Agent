@@ -168,32 +168,6 @@ def _load_source(source_mode: SourceMode, result: PipelineResult) -> List[Dict]:
     return news
 
 
-def _collect_external_metrics(result: PipelineResult) -> Dict:
-    external = {}
-    try:
-        from data.gdelt_crawler import get_gdelt_crawler
-        metrics = get_gdelt_crawler().get_risk_metrics(timespan_days=7)
-        if metrics.get("article_count", 0) > 0:
-            external.update({
-                "gdelt_conflict_frequency": metrics.get("conflict_frequency"),
-                "gdelt_avg_tone_risk": metrics.get("avg_tone_risk"),
-                "gdelt_avg_severity": metrics.get("avg_severity"),
-            })
-    except Exception as exc:
-        _add_warning(result, "risk", f"GDELT 指标不可用: {exc}")
-    try:
-        from data.nightlight_crawler import get_nightlight_crawler
-        external["nightlight_change"] = get_nightlight_crawler().get_nightlight_change()
-    except Exception as exc:
-        _add_warning(result, "risk", f"夜光指标不可用: {exc}")
-    try:
-        from data.economic_crawler import get_economic_crawler
-        external["refugee_change"] = get_economic_crawler().get_refugee_change()
-    except Exception as exc:
-        _add_warning(result, "risk", f"经济指标不可用: {exc}")
-    return external
-
-
 def _write_artifacts(result: PipelineResult, run_dir: Path):
     run_dir.mkdir(parents=True, exist_ok=True)
 
@@ -373,8 +347,18 @@ def run_pipeline(source_mode: SourceMode = "live", include_llm: bool = True,
         daily_results = []
         scorer = get_risk_scorer()
         low_sample_days = []
+        # 逐日外部观测：目前只有 GDELT 派生烈度是已登记且无需授权的；
+        # 夜光待 D1–D5 审定、难民待 IDMC 授权，继续如实缺测。
+        # （旧版 _collect_external_metrics 算了却从未传入评分器，已删除。）
+        try:
+            from analyzer.daily_external import external_for_day, gdelt_severity_by_day
+            from data.event_store import get_event_store
+            severity_by_day = gdelt_severity_by_day(get_event_store().load())
+        except Exception as exc:
+            severity_by_day = {}
+            _add_warning(result, "risk", f"GDELT 逐日烈度不可用，事件烈度维保持缺测: {exc}")
         for day, items in sorted(grouped.items()):
-            risk = scorer.compute_daily_risk(items)
+            risk = scorer.compute_daily_risk(items, external_data=external_for_day(severity_by_day, day))
             risk.update(date=day, run_kind=source_mode,
                         sources=sorted({s for item in items for s in item.get('sources', [item.get('source', 'unknown')]) if s}),
                         # 来源立场构成（仅展示，不参与计算）

@@ -147,3 +147,22 @@ def test_alias_table_records_exclusion_provenance():
         assert payload['exclusion']['annotation_fingerprints'] > 0
         assert payload['exclusion']['docs_skipped'] >= 0
         assert isinstance(payload['stats']['by_field'], dict)
+
+
+def test_single_doc_paren_pair_requires_proper_noun_shape():
+    """单篇证据的括注对必须过专名形态门槛。
+
+    2026-12-23 为提英文稿召回把 MIN_CORPUS_DOCS 降到 1，但单篇证据必须靠形态：
+    人名/机构/地名形状才收；普通名词（报告/危机）与单词英文拒收，
+    否则别名表会把常用词当专名归一、拉低精确率。
+    """
+    from scripts.build_entity_aliases import confident_proper_noun
+    assert confident_proper_noun('敏奈', 'Min Naing', set(), set())
+    assert confident_proper_noun('民族团结与和平谈判委员会', 'NSPNC', set(), set())
+    assert confident_proper_noun('人民防卫军', 'PDF', set(), set())
+    assert confident_proper_noun('掸邦', 'Shan', set(), set())
+    # 单词拉丁地名 + 无地理后缀的中文：单篇证据下拒收（腊戍靠地名库进表，不靠单篇括注）
+    assert not confident_proper_noun('腊戍', 'Lashio', set(), set())
+    assert not confident_proper_noun('报告', 'Annual Report', set(), set())
+    assert not confident_proper_noun('危机', 'Rakhine Crisis', set(), set())
+    assert not confident_proper_noun('敏奈', 'Report', set(), set())

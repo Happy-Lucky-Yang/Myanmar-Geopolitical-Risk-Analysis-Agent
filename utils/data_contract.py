@@ -14,7 +14,8 @@ try:
 except ZoneInfoNotFoundError:
     BUSINESS_TZ = timezone(timedelta(hours=6, minutes=30), "Asia/Yangon")
 
-RISK_VERSION = "risk-v2"
+RISK_VERSION = "risk-v2.1"  # 2026-12-23：正式日风险接入 GDELT 派生烈度（derived），
+# 覆盖由 2/5 升至 3/5；夜光待 D1–D5 审定、难民待 IDMC 授权，仍如实缺测。
 FORMAL_MODES = frozenset({"live", "existing"})
 RUN_MODES = FORMAL_MODES | {"manual", "demo", "legacy"}
 _TODAY = object()

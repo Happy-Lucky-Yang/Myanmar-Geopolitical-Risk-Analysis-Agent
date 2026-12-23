@@ -1,11 +1,11 @@
 {
  "version": "entity-alias-v2",
- "built_at": "2026-12-12",
+ "built_at": "2026-12-23",
  "source": "gazetteer + unlabeled corpus parentheticals + curated attested pairs",
  "note": "用于中英文金标准与系统输出的同义归一，仅供评测比对与统计聚合；学习语料已按正文指纹剔除队友交过的标注与批次2 候选正文，不读任何标注标签，避免把待评分样本烘进词典后同批打分的泄漏。curated 条目 needs_review=true，请文科同学按权威译名复核。",
  "exclusion": {
-  "annotation_fingerprints": 304,
-  "docs_skipped": 149,
+  "annotation_fingerprints": 436,
+  "docs_skipped": 199,
   "files": [
    "ner_gold_batch1.json",
    "ner标注_批次1_增强版.json",
@@ -14,23 +14,24 @@
    "批次2候选语料_20261210.json",
    "批次2候选语料_20261211.json",
    "标注模板_批次2_20261210.json",
-   "标注模板_批次2_20261211.json"
+   "标注模板_批次2_20261211.json",
+   "标注模板_批次3_20261216.json"
   ]
  },
  "stats": {
-  "gazetteer": 78,
-  "corpus_pairs": 95,
+  "gazetteer": 364,
+  "corpus_pairs": 226,
   "curated_kept": 52,
   "curated_dropped": [
    "敏瑞/Myint Swe(zh=0,en=0)",
    "叶温乌/Ye Win Aung(zh=0,en=0)",
    "丹瑞/Senior General Than Shwe(zh=0,en=0)"
   ],
-  "groups": 186,
+  "groups": 303,
   "by_field": {
-   "locations": 166,
-   "organizations": 15,
-   "persons": 5
+   "locations": 212,
+   "organizations": 85,
+   "persons": 6
   }
  },
  "groups": [
@@ -45,7 +46,6 @@
     "locations"
    ],
    "source": [
-    "corpus",
     "gazetteer"
    ],
    "evidence": 999,
@@ -73,12 +73,14 @@
     "Arakan",
     "Sandoway",
     "Thandw",
-    "Thantwe"
+    "Thantwe",
+    "Than-dwe"
    ],
    "fields": [
     "locations"
    ],
    "source": [
+    "corpus",
     "gazetteer"
    ],
    "evidence": 999,
@@ -700,7 +702,8 @@
   {
    "zh": "密铁拉",
    "en": [
-    "Meiktila"
+    "Meiktila",
+    "Meik-ti-la"
    ],
    "fields": [
     "locations"
@@ -805,6 +808,7 @@
     "locations"
    ],
    "source": [
+    "corpus",
     "gazetteer"
    ],
    "evidence": 999,
@@ -1311,7 +1315,8 @@
    "zh": "茂叻",
    "en": [
     "Mawleik",
-    "Mawlaik"
+    "Mawlaik",
+    "Maw-laik"
    ],
    "fields": [
     "locations"
@@ -1544,7 +1549,7 @@
    "source": [
     "curated"
    ],
-   "evidence": 619,
+   "evidence": 712,
    "needs_review": true
   },
   {
@@ -1559,7 +1564,7 @@
    "source": [
     "curated"
    ],
-   "evidence": 95,
+   "evidence": 106,
    "needs_review": true
   },
   {
@@ -1574,7 +1579,7 @@
    "source": [
     "curated"
    ],
-   "evidence": 57,
+   "evidence": 64,
    "needs_review": true
   },
   {
@@ -1589,7 +1594,7 @@
    "source": [
     "curated"
    ],
-   "evidence": 56,
+   "evidence": 55,
    "needs_review": true
   },
   {
@@ -1604,7 +1609,7 @@
    "source": [
     "curated"
    ],
-   "evidence": 36,
+   "evidence": 42,
    "needs_review": true
   },
   {
@@ -1618,8 +1623,24 @@
    "source": [
     "corpus"
    ],
-   "evidence": 26,
+   "evidence": 25,
    "needs_review": false
+  },
+  {
+   "zh": "联合国难民署",
+   "en": [
+    "UNHCR",
+    "Office of the United Nations High Commissioner for Refugees"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus",
+    "curated"
+   ],
+   "evidence": 23,
+   "needs_review": true
   },
   {
    "zh": "格礼",
@@ -1632,7 +1653,37 @@
    "source": [
     "corpus"
    ],
-   "evidence": 21,
+   "evidence": 22,
+   "needs_review": false
+  },
+  {
+   "zh": "国家管理委员会",
+   "en": [
+    "State Administration Council",
+    "SAC"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "curated"
+   ],
+   "evidence": 19,
+   "needs_review": true
+  },
+  {
+   "zh": "瑞帽",
+   "en": [
+    "Shwe-bo",
+    "Shwebo"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 17,
    "needs_review": false
   },
   {
@@ -1647,53 +1698,8 @@
    "source": [
     "corpus"
    ],
-   "evidence": 18,
+   "evidence": 16,
    "needs_review": false
-  },
-  {
-   "zh": "瑞帽",
-   "en": [
-    "Shwe-bo",
-    "Shwebo"
-   ],
-   "fields": [
-    "locations"
-   ],
-   "source": [
-    "corpus"
-   ],
-   "evidence": 18,
-   "needs_review": false
-  },
-  {
-   "zh": "联合国难民署",
-   "en": [
-    "UNHCR",
-    "Office of the United Nations High Commissioner for Refugees"
-   ],
-   "fields": [
-    "organizations"
-   ],
-   "source": [
-    "curated"
-   ],
-   "evidence": 18,
-   "needs_review": true
-  },
-  {
-   "zh": "国家管理委员会",
-   "en": [
-    "State Administration Council",
-    "SAC"
-   ],
-   "fields": [
-    "organizations"
-   ],
-   "source": [
-    "curated"
-   ],
-   "evidence": 17,
-   "needs_review": true
   },
   {
    "zh": "民族团结政府",
@@ -1721,12 +1727,13 @@
    "source": [
     "corpus"
    ],
-   "evidence": 12,
+   "evidence": 14,
    "needs_review": false
   },
   {
    "zh": "耶乌",
    "en": [
+    "Ye-u",
     "Ye-U"
    ],
    "fields": [
@@ -1735,8 +1742,53 @@
    "source": [
     "corpus"
    ],
-   "evidence": 11,
+   "evidence": 12,
    "needs_review": false
+  },
+  {
+   "zh": "人民防卫军",
+   "en": [
+    "People's Defense Force",
+    "PDF"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "curated"
+   ],
+   "evidence": 11,
+   "needs_review": true
+  },
+  {
+   "zh": "克钦独立军",
+   "en": [
+    "Kachin Independence Army",
+    "KIA"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "curated"
+   ],
+   "evidence": 11,
+   "needs_review": true
+  },
+  {
+   "zh": "果敢同盟军",
+   "en": [
+    "Myanmar National Democratic Alliance Army",
+    "MNDAA"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "curated"
+   ],
+   "evidence": 11,
+   "needs_review": true
   },
   {
    "zh": "德昂民族解放军",
@@ -1756,8 +1808,8 @@
   {
    "zh": "遵纳",
    "en": [
-    "Kyunhla",
     "Kyunbhla",
+    "Kyunhla",
     "Kyun-hla"
    ],
    "fields": [
@@ -1768,21 +1820,6 @@
    ],
    "evidence": 10,
    "needs_review": false
-  },
-  {
-   "zh": "克钦独立军",
-   "en": [
-    "Kachin Independence Army",
-    "KIA"
-   ],
-   "fields": [
-    "organizations"
-   ],
-   "source": [
-    "curated"
-   ],
-   "evidence": 9,
-   "needs_review": true
   },
   {
    "zh": "本漂",
@@ -1800,21 +1837,6 @@
    "needs_review": false
   },
   {
-   "zh": "果敢同盟军",
-   "en": [
-    "Myanmar National Democratic Alliance Army",
-    "MNDAA"
-   ],
-   "fields": [
-    "organizations"
-   ],
-   "source": [
-    "curated"
-   ],
-   "evidence": 9,
-   "needs_review": true
-  },
-  {
    "zh": "登盛",
    "en": [
     "Thein Sein",
@@ -1830,24 +1852,9 @@
    "needs_review": true
   },
   {
-   "zh": "人民防卫军",
+   "zh": "那德林",
    "en": [
-    "People's Defense Force",
-    "PDF"
-   ],
-   "fields": [
-    "organizations"
-   ],
-   "source": [
-    "curated"
-   ],
-   "evidence": 8,
-   "needs_review": true
-  },
-  {
-   "zh": "阿亚多",
-   "en": [
-    "Ayadaw"
+    "Nattalin"
    ],
    "fields": [
     "locations"
@@ -1857,6 +1864,21 @@
    ],
    "evidence": 8,
    "needs_review": false
+  },
+  {
+   "zh": "巩发党",
+   "en": [
+    "Union Solidarity and Development Party",
+    "USDP"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "curated"
+   ],
+   "evidence": 7,
+   "needs_review": true
   },
   {
    "zh": "昌吴",
@@ -1873,49 +1895,6 @@
    "needs_review": false
   },
   {
-   "zh": "吉叻",
-   "en": [
-    "Kyaiklat"
-   ],
-   "fields": [
-    "locations"
-   ],
-   "source": [
-    "corpus"
-   ],
-   "evidence": 6,
-   "needs_review": false
-  },
-  {
-   "zh": "委勒",
-   "en": [
-    "Wetlet"
-   ],
-   "fields": [
-    "locations"
-   ],
-   "source": [
-    "corpus"
-   ],
-   "evidence": 6,
-   "needs_review": false
-  },
-  {
-   "zh": "巩发党",
-   "en": [
-    "Union Solidarity and Development Party",
-    "USDP"
-   ],
-   "fields": [
-    "organizations"
-   ],
-   "source": [
-    "curated"
-   ],
-   "evidence": 6,
-   "needs_review": true
-  },
-  {
    "zh": "明景",
    "en": [
     "Mingin"
@@ -1926,7 +1905,21 @@
    "source": [
     "corpus"
    ],
-   "evidence": 6,
+   "evidence": 7,
+   "needs_review": false
+  },
+  {
+   "zh": "阿亚多",
+   "en": [
+    "Ayadaw"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 7,
    "needs_review": false
   },
   {
@@ -1973,9 +1966,10 @@
    "needs_review": false
   },
   {
-   "zh": "那德林",
+   "zh": "甘尼",
    "en": [
-    "Nattalin"
+    "Kani",
+    "Kan-ni"
    ],
    "fields": [
     "locations"
@@ -2002,6 +1996,49 @@
    "needs_review": true
   },
   {
+   "zh": "博加礼",
+   "en": [
+    "Bogale"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 5,
+   "needs_review": false
+  },
+  {
+   "zh": "吉叻",
+   "en": [
+    "Kyaiklat"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 5,
+   "needs_review": false
+  },
+  {
+   "zh": "委勒",
+   "en": [
+    "Wetlet",
+    "Wet-let"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 5,
+   "needs_review": false
+  },
+  {
    "zh": "布达林",
    "en": [
     "Budalin"
@@ -2016,37 +2053,9 @@
    "needs_review": false
   },
   {
-   "zh": "棉昂",
+   "zh": "果林",
    "en": [
-    "Myan-aung"
-   ],
-   "fields": [
-    "locations"
-   ],
-   "source": [
-    "corpus"
-   ],
-   "evidence": 5,
-   "needs_review": false
-  },
-  {
-   "zh": "甘尼",
-   "en": [
-    "Kani"
-   ],
-   "fields": [
-    "locations"
-   ],
-   "source": [
-    "corpus"
-   ],
-   "evidence": 5,
-   "needs_review": false
-  },
-  {
-   "zh": "皎栖",
-   "en": [
-    "Kyaukse"
+    "Kawlin"
    ],
    "fields": [
     "locations"
@@ -2072,34 +2081,6 @@
    "needs_review": false
   },
   {
-   "zh": "邦达诺",
-   "en": [
-    "Pantanaw"
-   ],
-   "fields": [
-    "locations"
-   ],
-   "source": [
-    "corpus"
-   ],
-   "evidence": 5,
-   "needs_review": false
-  },
-  {
-   "zh": "额别",
-   "en": [
-    "Ngaphe"
-   ],
-   "fields": [
-    "locations"
-   ],
-   "source": [
-    "corpus"
-   ],
-   "evidence": 5,
-   "needs_review": false
-  },
-  {
    "zh": "丹瑞",
    "en": [
     "Than Shwe"
@@ -2112,20 +2093,6 @@
    ],
    "evidence": 4,
    "needs_review": true
-  },
-  {
-   "zh": "博加礼",
-   "en": [
-    "Bogale"
-   ],
-   "fields": [
-    "locations"
-   ],
-   "source": [
-    "corpus"
-   ],
-   "evidence": 4,
-   "needs_review": false
   },
   {
    "zh": "及波勒",
@@ -2142,9 +2109,9 @@
    "needs_review": false
   },
   {
-   "zh": "德努彪",
+   "zh": "德宫",
    "en": [
-    "Danubyu"
+    "Thegon"
    ],
    "fields": [
     "locations"
@@ -2170,18 +2137,33 @@
    "needs_review": false
   },
   {
-   "zh": "温敏",
+   "zh": "棉昂",
    "en": [
-    "Win Myint"
+    "Myan-aung"
    ],
    "fields": [
-    "persons"
+    "locations"
    ],
    "source": [
-    "curated"
+    "corpus"
    ],
    "evidence": 4,
-   "needs_review": true
+   "needs_review": false
+  },
+  {
+   "zh": "皎栖",
+   "en": [
+    "Kyaukse",
+    "Kyauk-se"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 4,
+   "needs_review": false
   },
   {
    "zh": "皎苗",
@@ -2198,9 +2180,53 @@
    "needs_review": false
   },
   {
-   "zh": "坚景",
+   "zh": "英脉",
    "en": [
-    "Kyangin"
+    "Ein-me",
+    "Einme"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 4,
+   "needs_review": false
+  },
+  {
+   "zh": "邦达诺",
+   "en": [
+    "Pantanaw",
+    "Pan-dana"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 4,
+   "needs_review": false
+  },
+  {
+   "zh": "额别",
+   "en": [
+    "Ngaphe"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 4,
+   "needs_review": false
+  },
+  {
+   "zh": "利用梅塞丽",
+   "en": [
+    "Meizali"
    ],
    "fields": [
     "locations"
@@ -2212,9 +2238,38 @@
    "needs_review": false
   },
   {
-   "zh": "坦达宾",
+   "zh": "前来朝拜瞻仰仰光瑞光大金塔",
    "en": [
-    "Tantabin"
+    "Shwedagon Pagoda"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 3,
+   "needs_review": false
+  },
+  {
+   "zh": "国防军",
+   "en": [
+    "Tatmadaw",
+    "Myanmar National Defense Force"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "curated"
+   ],
+   "evidence": 3,
+   "needs_review": true
+  },
+  {
+   "zh": "坚景",
+   "en": [
+    "Kyangin"
    ],
    "fields": [
     "locations"
@@ -2241,6 +2296,20 @@
    "needs_review": false
   },
   {
+   "zh": "姜贡",
+   "en": [
+    "Kyaungon"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 3,
+   "needs_review": false
+  },
+  {
    "zh": "宫漂",
    "en": [
     "Kyonpyaw"
@@ -2255,9 +2324,9 @@
    "needs_review": false
   },
   {
-   "zh": "密达",
+   "zh": "德努彪",
    "en": [
-    "Myit-tha"
+    "Danubyu"
    ],
    "fields": [
     "locations"
@@ -2269,9 +2338,10 @@
    "needs_review": false
   },
   {
-   "zh": "德宫",
+   "zh": "敏牧",
    "en": [
-    "Thegon"
+    "Myinmu",
+    "Myin-mu"
    ],
    "fields": [
     "locations"
@@ -2297,9 +2367,9 @@
    "needs_review": false
   },
   {
-   "zh": "果林",
+   "zh": "榜地",
    "en": [
-    "Kawlin"
+    "Paung-de"
    ],
    "fields": [
     "locations"
@@ -2342,20 +2412,6 @@
    "zh": "色漂",
    "en": [
     "Seik-pyu"
-   ],
-   "fields": [
-    "locations"
-   ],
-   "source": [
-    "corpus"
-   ],
-   "evidence": 3,
-   "needs_review": false
-  },
-  {
-   "zh": "英脉",
-   "en": [
-    "Einme"
    ],
    "fields": [
     "locations"
@@ -2465,34 +2521,6 @@
    "needs_review": false
   },
   {
-   "zh": "利用梅塞丽",
-   "en": [
-    "Meizali"
-   ],
-   "fields": [
-    "locations"
-   ],
-   "source": [
-    "corpus"
-   ],
-   "evidence": 2,
-   "needs_review": false
-  },
-  {
-   "zh": "南卯",
-   "en": [
-    "Natmauk"
-   ],
-   "fields": [
-    "locations"
-   ],
-   "source": [
-    "corpus"
-   ],
-   "evidence": 2,
-   "needs_review": false
-  },
-  {
    "zh": "南部南桑",
    "en": [
     "Namsang"
@@ -2521,20 +2549,6 @@
    "needs_review": false
   },
   {
-   "zh": "及昌吴",
-   "en": [
-    "Chaung-U"
-   ],
-   "fields": [
-    "locations"
-   ],
-   "source": [
-    "corpus"
-   ],
-   "evidence": 2,
-   "needs_review": false
-  },
-  {
    "zh": "另外礼固",
    "en": [
     "Hle-gu"
@@ -2549,24 +2563,9 @@
    "needs_review": false
   },
   {
-   "zh": "国防军",
+   "zh": "坦达宾",
    "en": [
-    "Tatmadaw",
-    "Myanmar National Defense Force"
-   ],
-   "fields": [
-    "organizations"
-   ],
-   "source": [
-    "curated"
-   ],
-   "evidence": 2,
-   "needs_review": true
-  },
-  {
-   "zh": "姜贡",
-   "en": [
-    "Kyaungon"
+    "Tantabin"
    ],
    "fields": [
     "locations"
@@ -2581,6 +2580,34 @@
    "zh": "媒体上也曾报道过三角洲地区的扎伦",
    "en": [
     "Zalun"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 2,
+   "needs_review": false
+  },
+  {
+   "zh": "密达",
+   "en": [
+    "Myit-tha"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 2,
+   "needs_review": false
+  },
+  {
+   "zh": "岱枝",
+   "en": [
+    "Taikkyi"
    ],
    "fields": [
     "locations"
@@ -2648,20 +2675,6 @@
    "needs_review": false
   },
   {
-   "zh": "敏牧",
-   "en": [
-    "Myinmu"
-   ],
-   "fields": [
-    "locations"
-   ],
-   "source": [
-    "corpus"
-   ],
-   "evidence": 2,
-   "needs_review": false
-  },
-  {
    "zh": "杰沙县区同位于一个专区内的茵都",
    "en": [
     "INdaw"
@@ -2676,51 +2689,37 @@
    "needs_review": false
   },
   {
-   "zh": "榜地",
+   "zh": "温敏",
    "en": [
-    "Paung-de"
+    "Win Myint"
    ],
    "fields": [
-    "locations"
+    "persons"
    ],
    "source": [
-    "corpus"
+    "curated"
    ],
    "evidence": 2,
-   "needs_review": false
-  },
-  {
-   "zh": "波勒",
-   "en": [
-    "Pale"
-   ],
-   "fields": [
-    "locations"
-   ],
-   "source": [
-    "corpus"
-   ],
-   "evidence": 2,
-   "needs_review": false
-  },
-  {
-   "zh": "现在的雨季期间实皆省茵马宾",
-   "en": [
-    "Yinmabin"
-   ],
-   "fields": [
-    "locations"
-   ],
-   "source": [
-    "corpus"
-   ],
-   "evidence": 2,
-   "needs_review": false
+   "needs_review": true
   },
   {
    "zh": "省内种植洋葱最多的县区为蒙育瓦",
    "en": [
     "Monywa"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 2,
+   "needs_review": false
+  },
+  {
+   "zh": "端低",
+   "en": [
+    "Twante"
    ],
    "fields": [
     "locations"
@@ -2841,6 +2840,1660 @@
     "corpus"
    ],
    "evidence": 2,
+   "needs_review": false
+  },
+  {
+   "zh": "上海合作组织国家",
+   "en": [
+    "SCO"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "下种机",
+   "en": [
+    "Drum-seeder"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "与中国国家能源局",
+   "en": [
+    "NEA"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "世界卫生组织",
+   "en": [
+    "WHO"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "东墩基",
+   "en": [
+    "Taung-dwin-gyi"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "中国乡村发展基金会",
+   "en": [
+    "CFRD"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "中国国家经济总量在进入世贸组织",
+   "en": [
+    "WTO"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "中缅经济走廊",
+   "en": [
+    "CMEC"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "丹那平",
+   "en": [
+    "Tha-nat-pin"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "乐天酒店",
+   "en": [
+    "Lotte Hotel"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "于国际稻米科研组织",
+   "en": [
+    "ISSI"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "亦可通过信用担保保险",
+   "en": [
+    "CGI"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "产品为基础促进当地各微小中型企业",
+   "en": [
+    "MSME"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "仪式在缅甸首都内比都泽布迪里镇区",
+   "en": [
+    "Zabuthiri"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "仰光电力供应公司",
+   "en": [
+    "YESC"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "企业所需资金通过日本国际协力机构",
+   "en": [
+    "JICA"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "位于丹伦江",
+   "en": [
+    "Thanlwin River"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "位于实皆省西北部亲敦江",
+   "en": [
+    "Chin-dwin River"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "佤邦联合党",
+   "en": [
+    "UWSP"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "倡议通过中缅经济走廊",
+   "en": [
+    "CMEC"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "兰贝",
+   "en": [
+    "Hlaing-bwe"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "共和国工商联合会",
+   "en": [
+    "UMFCCI"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "内包括那加民族自治区",
+   "en": [
+    "Naga Self Administered Zone"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "内陆港",
+   "en": [
+    "Dry Ports"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "军方与德昂民族解放军",
+   "en": [
+    "TNLA"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "包括美国联邦调查局",
+   "en": [
+    "FBI"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "包括联合国和人权观察组织",
+   "en": [
+    "HRW"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "北京会见缅甸民族和解与和平中心",
+   "en": [
+    "NSPNC"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "十字会家庭团聚项目与联合国难民署",
+   "en": [
+    "UNHCR"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "协议由阿曼民航局",
+   "en": [
+    "CAA"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "原有的电子收费",
+   "en": [
+    "ETC"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "及央冬",
+   "en": [
+    "Nyaung-don"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "及平梨铺",
+   "en": [
+    "Pin-le-bu"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "及摩密",
+   "en": [
+    "Mong-mit"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "及棉昂",
+   "en": [
+    "Myan-aung"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "及皎苗",
+   "en": [
+    "Kyauk-myaung"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "双方相关部门将签署谅解备忘录",
+   "en": [
+    "MOU"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "双方还讨论了稳步推进中缅经济走廊",
+   "en": [
+    "CMEC"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "吴敏昂莱",
+   "en": [
+    "U Min Aung Hlaing"
+   ],
+   "fields": [
+    "persons"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "吴敏昂莱在内比都国家学院",
+   "en": [
+    "Naypyitaw State Academy"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "和夜丰颂府",
+   "en": [
+    "Meahongson"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "和日本国际协力机构",
+   "en": [
+    "JICA"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "和智能电网",
+   "en": [
+    "Smart Grid"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "和物流枢纽",
+   "en": [
+    "Logistics Hubs"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "国际刑事法院",
+   "en": [
+    "ICC"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "国际法院",
+   "en": [
+    "ICJ"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "域全面经济伙伴关系协定",
+   "en": [
+    "RCEP"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "外就业工人证明卡",
+   "en": [
+    "OWIC"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "大其力边境委员会",
+   "en": [
+    "TBC"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "太平洋电信组织",
+   "en": [
+    "APT"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "将参照联合国和国际电信联盟",
+   "en": [
+    "ITU"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "工商会",
+   "en": [
+    "UMFCCI"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "巴定基",
+   "en": [
+    "Pathein-gyi"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "平梨铺",
+   "en": [
+    "Pin-le-bu"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "并实施政府安全运营中心",
+   "en": [
+    "GSOC"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "并将北碧府",
+   "en": [
+    "Kanchanaburi"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "并已提交至中国海关总署",
+   "en": [
+    "GACC"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "得酒店与旅游司关于旅游经营许可证",
+   "en": [
+    "DPTOA"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "所需的信息通信技术",
+   "en": [
+    "ICT"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "推动政府与社会资本合作",
+   "en": [
+    "PPP"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "政昂山素季近期获准与国际红十字会",
+   "en": [
+    "ICRC"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "日下午在内比都同国际移民组织",
+   "en": [
+    "IOM"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "日在内比都与红十字国际委员会",
+   "en": [
+    "ICRC"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "昂迈达赞",
+   "en": [
+    "Aung-myay-tha-zar"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "昌宋",
+   "en": [
+    "Chaung-zon"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "是主导泰缅地区边境委员会",
+   "en": [
+    "RBC"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "是实皆省位于亲墩江",
+   "en": [
+    "Chin-dwin River"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "智能发电",
+   "en": [
+    "Smart Power Generation"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "最大的迪拉瓦经济特区",
+   "en": [
+    "Thilawa SEZ"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "月9日成立的国际法院",
+   "en": [
+    "ICJ"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "有亚洲开发银行",
+   "en": [
+    "ADB"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "有望使缅甸国内生产总值",
+   "en": [
+    "GDP"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "有由边贸",
+   "en": [
+    "Border Trade"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "正在筹建理工学院",
+   "en": [
+    "Polytechnic School"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "比都该部会客厅会见了联合国难民署",
+   "en": [
+    "UNHCR"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "毛淡棉遵",
+   "en": [
+    "Mawlamyine-gyun",
+    "Mawla-myine-gyun"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "民族团结与和平实现协商委员会",
+   "en": [
+    "NSPNC"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "浦项钢铁",
+   "en": [
+    "POSCO"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "液化天然气",
+   "en": [
+    "LNG"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "清莱府",
+   "en": [
+    "Chiangrai"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "湄公河经济合作战略峰会",
+   "en": [
+    "ACMECS"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "灌溉与水资源管理局",
+   "en": [
+    "IWUMD"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "牛油果出口相关的技术市场准入",
+   "en": [
+    "TMA"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "猛纳",
+   "en": [
+    "Mong-na"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "瑞东亚",
+   "en": [
+    "Shwe-daungyan"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "皎勃东",
+   "en": [
+    "Kyauk-pa-daung"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "相关部委应制定关键绩效指标",
+   "en": [
+    "KPI"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "研究奖学金",
+   "en": [
+    "Research Fellowship"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "礼固",
+   "en": [
+    "Hle-gu"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "私人交通监督委员会",
+   "en": [
+    "YRTC"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "红十字国际委员会",
+   "en": [
+    "ICRC"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "缅甸中华商会与缅甸缅族企业家协会",
+   "en": [
+    "UMBEEA"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "缅甸中小微型企业",
+   "en": [
+    "MSME"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "缅甸军方一支向克伦民族联盟",
+   "en": [
+    "KNU"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "缅甸农业科研局",
+   "en": [
+    "DAR"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "缅甸咖啡协会",
+   "en": [
+    "MCA"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "缅甸商会",
+   "en": [
+    "BMCC"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "缅甸大米协会",
+   "en": [
+    "MRF"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "缅甸正积极参与推进中缅经济走廊",
+   "en": [
+    "CMEC"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "缅甸的几个经济特区",
+   "en": [
+    "SEZ"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "缅甸稻谷协会联合会",
+   "en": [
+    "MRF"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "耶星",
+   "en": [
+    "Ye-zin"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "联合军",
+   "en": [
+    "UWSA"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "联合国开发计划署",
+   "en": [
+    "UNDP"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "腰果核",
+   "en": [
+    "Cashew Nut"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "良礼平",
+   "en": [
+    "Nyaung-le-bin"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "莱达雅",
+   "en": [
+    "Hlaing-thayar"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "谬纳",
+   "en": [
+    "Myo-hla"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "越南四国合作峰会",
+   "en": [
+    "CLMV"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "达府",
+   "en": [
+    "Tak"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "达榜",
+   "en": [
+    "Tha-baung"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "达诺",
+   "en": [
+    "Panta-naw",
+    "Pan-ta-naw"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "部长还与埃及投资与自由区总局",
+   "en": [
+    "GAIF"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "长途货运服务企业协会将以支持机构",
+   "en": [
+    "Supported Organization"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "阿联酋",
+   "en": [
+    "UAE"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "首府密支那",
+   "en": [
+    "Myit-kyi-na"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "首都内比都会见了红十字国际委员会",
+   "en": [
+    "ICRC"
+   ],
+   "fields": [
+    "organizations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
+   "needs_review": false
+  },
+  {
+   "zh": "马莱",
+   "en": [
+    "Ma-hlaing"
+   ],
+   "fields": [
+    "locations"
+   ],
+   "source": [
+    "corpus"
+   ],
+   "evidence": 1,
    "needs_review": false
   }
  ]

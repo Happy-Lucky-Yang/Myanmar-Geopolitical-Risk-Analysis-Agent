@@ -30,7 +30,18 @@ from utils.data_contract import article_identity  # noqa: E402
 
 OUT = ROOT / 'data' / 'static' / 'entity_aliases.json'
 LEXICON = ROOT / 'data' / 'static' / 'role_lexicon.json'
-MIN_CORPUS_DOCS = 2          # 括注对至少出现在 2 篇稿件里才算数
+MIN_CORPUS_DOCS = 1          # 括注对出现 1 篇即可候选，但单篇证据必须过专名形态门槛
+MIN_CORPUS_DOCS_LOOSE = 2    # ≥2 篇证据时放宽形态门槛
+# 单篇证据时排除的高频普通名词：它们和「首字母大写的英文」配成括注的概率不低
+# （如「报告（Annual Report）」），收进别名表会把普通词当专名归一。
+ZH_NOT_PROPER = {'报告', '声明', '新闻', '消息', '会议', '协议', '计划', '项目', '行动',
+                 '运动', '危机', '局势', '冲突', '选举', '调查', '制裁', '援助', '谈话',
+                 '讲话', '访问', '合作', '发展', '经济', '政治', '安全', '人权'}
+PERSON_LATIN_SHAPE = re.compile(r"^[A-Z][a-z]+(?:[ .\-'][A-Z]?[a-z]+){1,4}$")
+ORG_ZH_SHAPE = re.compile(r'(委员会|协会|联盟|同盟|阵线|组织|机构|政府|军队|军|党|局|部|'
+                          r'银行|大学|学院|医院|公司|集团|报社|通讯社|日报|周刊|法院|'
+                          r'检察院|署|厅|府|大使馆|领事馆)$')
+GEO_ZH_SHAPE = re.compile(r'(省|邦|专区|县区|市|区|镇|岛|湖|河|江)$')
 GEO_SUFFIX = '省邦专区县区市镇村'
 
 # 中文侧常带前缀（"实皆省蒙育瓦"、"甸民族团结与和平建设协调委员会"），先剥掉
@@ -91,6 +102,26 @@ def field_hint(zh, en, lex_persons, lex_orgs):
     if re.search(r'(?:委员会|协会|联盟|军|党|局|部|银行|大学|政府|组织)$', zh):
         return 'organizations'
     return 'locations'
+
+
+def confident_proper_noun(zh, en, lex_persons, lex_orgs):
+    """单篇证据的括注对是否足够像专名。
+
+    多篇证据本身已是信号，单篇则必须靠形态：中文侧是人名/机构/地名形状，
+    英文侧是「首字母大写的多词名」或全大写缩写。普通名词（报告/声明/危机…）
+    一律拒收，避免把常用词当专名归一拉低精确率。
+    """
+    if zh in ZH_NOT_PROPER or strip_title(zh) in ZH_NOT_PROPER:
+        return False
+    if zh in lex_persons or strip_title(zh) in lex_persons or zh in lex_orgs:
+        return True
+    if ORG_ZH_SHAPE.search(zh) or GEO_ZH_SHAPE.search(zh):
+        return True
+    if re.match(r'^[A-Z]{2,6}$', en):
+        return True
+    if re.match(r'^[\u4e00-\u9fff·]{2,6}$', zh) and PERSON_LATIN_SHAPE.match(en):
+        return True
+    return False
 
 
 def mine_pairs(blobs, min_docs=MIN_CORPUS_DOCS):
@@ -176,6 +207,8 @@ def main():
     mined_pairs = mine_pairs(articles)
     mined = 0
     for zh, en, n in mined_pairs:
+        if n < MIN_CORPUS_DOCS_LOOSE and not confident_proper_noun(zh, en, lex_persons, lex_orgs):
+            continue
         add(zh, en, field_hint(zh, en, lex_persons, lex_orgs), 'corpus', n)
         mined += 1
 
