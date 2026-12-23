@@ -5,6 +5,56 @@ from pathlib import Path
 import pytest
 
 
+def _seed_existing_raw(tmp_path):
+    """给 existing 模式造一份最小 raw 新闻（前缀白名单 myanmar_news_）。"""
+    from pipeline import DEMO_NEWS
+    raw = tmp_path / "raw"
+    raw.mkdir(parents=True, exist_ok=True)
+    (raw / "myanmar_news_seed.json").write_text(
+        json.dumps(DEMO_NEWS, ensure_ascii=False), encoding="utf-8")
+
+
+def test_existing_pipeline_uses_full_structured_report(tmp_path, monkeypatch):
+    """非 demo 运行应产出完整结构化报告（关键事件/趋势/研判），而非薄版。"""
+    monkeypatch.setenv("DATA_ROOT", str(tmp_path))
+    _reset_data_paths()
+    _seed_existing_raw(tmp_path)
+
+    class _Stub:
+        def build_snapshot(self, days=30, **kw):
+            return {'days': days}
+
+        def generate_html_report(self, days=30, snapshot=None, **kw):
+            return '<html>COMPLETE-REPORT-MARKER</html>'
+
+    monkeypatch.setattr('analyzer.report_generator.get_report_generator', lambda: _Stub())
+
+    from pipeline import run_pipeline
+    result = run_pipeline(source_mode='existing', include_llm=False, persist=True)
+    assert result['stages']['report']['status'] == 'ok'
+    assert '完整结构化' in result['stages']['report']['message']
+    assert 'COMPLETE-REPORT-MARKER' in Path(result['artifacts']['report']).read_text(encoding='utf-8')
+
+
+def test_existing_pipeline_falls_back_when_report_generator_fails(tmp_path, monkeypatch):
+    """报告器失败不得拖垮整轮：回退薄版 + 记警告，artifact 仍在。"""
+    monkeypatch.setenv("DATA_ROOT", str(tmp_path))
+    _reset_data_paths()
+    _seed_existing_raw(tmp_path)
+
+    def _boom():
+        raise RuntimeError('report generator exploded')
+
+    monkeypatch.setattr('analyzer.report_generator.get_report_generator', _boom)
+
+    from pipeline import run_pipeline
+    result = run_pipeline(source_mode='existing', include_llm=False, persist=True)
+    assert result['success'] is True
+    assert '回退' in result['stages']['report']['message']
+    assert any('report' in str(w) for w in result.get('warnings', []))
+    assert Path(result['artifacts']['report']).is_file()
+
+
 def _reset_data_paths():
     from utils.config import reset_data_paths
     reset_data_paths()

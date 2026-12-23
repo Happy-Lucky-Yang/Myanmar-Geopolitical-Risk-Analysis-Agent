@@ -202,17 +202,27 @@ def _write_artifacts(result: PipelineResult, run_dir: Path):
         f"<p>趋势：{html.escape(str(result['trend'].get('trend', '数据不足')))}</p>"
     )
     if result["source_mode"] == "demo":
-        # 完整报告器会读取 World Bank 数据；demo 必须保持严格离线。
+        # 完整报告器会读取外部数据；demo 必须保持严格离线。
         report_html = basic_report + "<p>离线演示报告，不含外部经济指标。</p></body></html>"
         result["stages"]["report"] = _stage("ok", "已生成严格离线 HTML 研判报告")
     else:
-        report_html = basic_report + (
-            f"<p>运行域：{html.escape(result['source_mode'])}；版本：{RISK_VERSION}</p>"
-            f"<p>观测业务日：{html.escape(str(result['risk'].get('date')))}</p>"
-            f"<p>实际来源：{html.escape('、'.join(result['risk'].get('sources', [])))}</p>"
-            "<p>基于本次快照生成；缺少事件坐标时地图不推测省级风险。</p></body></html>"
-        )
-        result["stages"]["report"] = _stage("ok", "已生成同版本、同来源的离线快照报告")
+        # 非 demo 用完整结构化报告（关键事件/趋势/综合研判/覆盖与缺测维度）；
+        # 报告器失败时回退薄版并记警告，不让报告阶段拖垮整轮运行。
+        try:
+            from analyzer.report_generator import get_report_generator
+            generator = get_report_generator()
+            snapshot = generator.build_snapshot(days=min(result.get("days", 30) or 30, 90))
+            report_html = generator.generate_html_report(snapshot=snapshot)
+            result["stages"]["report"] = _stage("ok", "已生成完整结构化 HTML 报告（含关键事件/趋势/研判/覆盖）")
+        except Exception as exc:
+            _add_warning(result, "report", f"完整报告生成失败，回退薄版: {exc}")
+            report_html = basic_report + (
+                f"<p>运行域：{html.escape(result['source_mode'])}；版本：{RISK_VERSION}</p>"
+                f"<p>观测业务日：{html.escape(str(result['risk'].get('date')))}</p>"
+                f"<p>实际来源：{html.escape('、'.join(result['risk'].get('sources', [])))}</p>"
+                "<p>基于本次快照生成；缺少事件坐标时地图不推测省级风险。</p></body></html>"
+            )
+            result["stages"]["report"] = _stage("ok", "完整报告失败，已回退离线快照薄版报告")
     report_path.write_text(report_html, encoding="utf-8")
     result["artifacts"]["report"] = str(report_path)
 
