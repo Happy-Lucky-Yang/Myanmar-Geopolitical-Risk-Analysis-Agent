@@ -378,7 +378,10 @@ class ReportGenerator:
                        'metrics': [{'name': d['name'] + '贡献（分）', 'value': d['contribution_points']} for d in diagnosis['drivers']]},
                    'trend_data': {'period': f"{metadata['actual_start']} ~ {metadata['actual_end']}",
                        'trend': trend['trend'], 'trend_class': 'trend-flat', 'data_points': trend['data_points'],
-                       'forecast': forecast['forecast'], 'forecast_summary': str(forecast['forecast']),
+                       'forecast': forecast['forecast'],
+                       # 预报摘要给人看均值，不直接吐裸列表
+                       'forecast_summary': (f"未来7日均值预计 {sum(forecast['forecast']) / len(forecast['forecast']):.1f}"
+                                            if forecast.get('forecast') else '数据不足'),
                        'confidence': forecast['confidence']},
                    'forecast': forecast,
                    'assessment': '风险分不是发生概率。贡献分析不等于因果解释；缺测不代表低风险。外推只作探索，不触发正式预警。'}
@@ -388,78 +391,14 @@ class ReportGenerator:
                 'event_type': str(event.get('event_type') or event.get('root_code') or '未知'),
                 'severity': str(event.get('severity') if event.get('severity') is not None else '未标注'),
                 'source': str(event.get('source', 'gdelt')), 'url': str(event.get('source_url') or event.get('url') or '')})
+        # 综合研判此前是写死的免责声明；这里接上数据生成的叙事，
+        # 但免责声明必须保留在叙事之后，不得被覆盖。
+        # 经济块（World Bank 年度估算）刻意不接入：test_report_contracts 有契约
+        # 要求报告不出现代理源名称（World Bank/VIIRS），因为它们不进正式评分。
+        disclaimer = context['assessment']
+        narrative = self._generate_assessment(context)
+        context['assessment'] = (narrative + ' ' + disclaimer).strip()
         return context
-
-    def _extract_key_events(self, history: list) -> list:
-        """从历史风险记录中提取关键事件 (高风险日)"""
-        events = []
-        for record in history:
-            score = record.get("risk_score", 0)
-            if score >= 60:
-                events.append({
-                    "date": record.get("date", ""),
-                    "title": f"风险评分 {score:.1f}",
-                    "event_type": "高风险预警",
-                    "severity": "高" if score >= 80 else "中",
-                })
-        # 只返回最近 10 个
-        return events[-10:]
-
-    def _build_trend_data(self, history: list) -> Optional[Dict]:
-        """构建趋势分析数据"""
-        if not history or len(history) < 3:
-            return None
-
-        try:
-            from analyzer.trend import get_trend_analyzer
-            scores = [r["risk_score"] for r in history]
-            trend_analyzer = get_trend_analyzer()
-            trend_result = trend_analyzer.full_analysis(scores)
-            forecast_result = trend_analyzer.forecast(scores, days_ahead=7)
-
-            trend = trend_result.get("trend", "未知")
-            trend_class = "trend-up" if trend == "上升" else "trend-down" if trend == "下降" else "trend-flat"
-
-            forecast = forecast_result.get("forecast", [])
-            if forecast:
-                avg_forecast = sum(forecast) / len(forecast)
-                forecast_summary = f"未来7日均值预计 {avg_forecast:.1f}"
-            else:
-                forecast_summary = "数据不足"
-
-            return {
-                "period": f"{history[0].get('date', '?')} ~ {history[-1].get('date', '?')}",
-                "trend": trend,
-                "trend_class": trend_class,
-                "data_points": len(history),
-                "forecast": forecast,
-                "forecast_summary": forecast_summary,
-                # confidence 为中文字符串（高/中/低），直接展示
-                "confidence": str(forecast_result.get("confidence", "低")),
-            }
-        except Exception as e:
-            logger.warning(f"[Report] 趋势数据构建失败: {e}")
-            return None
-
-    def _build_economic_data(self):
-        """构建经济指标数据"""
-        try:
-            from data.economic_crawler import get_economic_crawler
-            econ = get_economic_crawler()
-            data = econ.get_all_indicators()
-
-            indicators = [
-                {"name": "GDP 增长率", "value": f"{data.get('gdp_growth', 0):.1f}%"},
-                {"name": "人均 GDP", "value": f"${data.get('gdp_per_capita', 0):,.0f}"},
-                {"name": "通胀率", "value": f"{data.get('inflation', 0):.1f}%"},
-                {"name": "贸易占 GDP", "value": f"{data.get('trade_pct_gdp', 0):.1f}%"},
-                {"name": "难民变化率", "value": f"{data.get('refugee_change', 0):.2f}"},
-            ]
-            quality = data.get("data_quality", "估算")
-            return indicators, quality
-        except Exception as e:
-            logger.warning(f"[Report] 经济数据获取失败: {e}")
-            return None, None
 
     def _generate_assessment(self, context: Dict) -> str:
         """基于数据生成简要综合研判"""

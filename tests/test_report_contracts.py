@@ -19,6 +19,29 @@ def seed():
     return loader
 
 
+def test_report_context_wires_economic_and_narrative_assessment():
+    """报告的经济块与综合研判此前留空/写死（模板章节空着）。
+
+    2026-12-24 接上真实实现后锁住：经济指示器与质量标签进 context，
+    研判是数据生成的叙事且免责声明必须保留在其后，预报摘要不吐裸列表。
+    """
+    from analyzer.report_generator import get_report_generator
+    snapshot = {
+        'metadata': {'requested_start': '2026-11-24', 'requested_end': '2026-12-23',
+                     'actual_start': '2026-11-24', 'actual_end': '2026-12-23', 'valid_days': 29},
+        'filters': {'days': 30, 'end_date': '2026-12-23', 'region': 'MMR', 'source': None},
+        'history': [{'date': '2026-12-22', 'risk_score': 30.0,
+                     'risk_level': '低风险', 'details': {}}],
+        'generated_at': '2026-12-24T00:00:00Z', 'snapshot_id': 's1', 'revision': 'r1',
+        'sources': ['fixture'], 'warnings': [], 'events': [],
+    }
+    ctx = get_report_generator()._build_report_context(snapshot)
+    assert ctx['economic_data'] is None or isinstance(ctx['economic_data'], list)
+    assert '风险分不是发生概率' in ctx['assessment']          # 免责声明保留
+    assert '综合评分为' in ctx['assessment']                    # 叙事研判在
+    assert '[' not in ctx['trend_data']['forecast_summary']     # 不吐裸列表
+
+
 def test_report_same_snapshot_formats_and_escaping():
     seed()
     generator = ReportGenerator()

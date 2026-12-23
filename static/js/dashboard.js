@@ -154,8 +154,17 @@ function renderDataCoverage(snapshot) {
     var coverage = latest?.indicator_coverage ?? details.indicator_coverage;
     var counts = details.source_stances || latest?.source_stances || {};
     var labels = {domestic:'境内中文',independent:'独立媒体',ethnic:'民族媒体',international:'国际组织',aggregator:'聚合／事件库',official:'官方',military:'军方',unlabeled:'未标注'};
+    var dimLabels = {conflict_frequency:'冲突频次',sentiment_avg:'报道情感',nightlight_change:'夜光变化',refugee_change:'难民/流离失所',event_severity:'事件烈度'};
+    var scores = details.indicator_scores || {};
+    var live = [], missing = [];
+    Object.keys(dimLabels).forEach(k => {
+        var q = (scores[k] || {}).quality;
+        if (q === 'observed' || q === 'derived') live.push(dimLabels[k]);
+        else missing.push(dimLabels[k]);
+    });
     var html = '<p>日风险观测：' + escapeHtml(String(snapshot.metadata.valid_days)) + '／' + snapshot.filters.days + '天；最新观测：' + escapeHtml(latest?.date || '—') + '</p>'
         + '<p>最新观测有效指标权重：' + escapeHtml(formatPercent(coverage)) + '；缺项按有效权重归一，不表示采集完整。</p>'
+        + '<p>参与评分的维度：' + escapeHtml(live.join('、') || '—') + '；缺测未参与：' + escapeHtml(missing.join('、') || '无') + '。</p>'
         + '<p>窗口来源：' + escapeHtml((snapshot.sources || []).join('、') || '—') + '</p>';
     html += '<p>最新日新闻立场构成：' + escapeHtml(Object.entries(counts).map(([k,v]) => (labels[k] || k) + ' ' + v + '条').join('；') || '该旧记录未保存立场构成，不能猜测') + '</p>';
     (snapshot.warnings || []).forEach(w => { html += '<p class="muted-note">' + escapeHtml(w) + '</p>'; });
