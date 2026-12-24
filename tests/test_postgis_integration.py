@@ -8,26 +8,53 @@ import pytest
 
 pytestmark = pytest.mark.postgis
 
+# 记一次“实例连不上”，后面的用例不再重复等满连接超时（本文件一次就要白耗 75 秒）。
+# 只缓存不可达这一种结论；中途把容器起起来的话，重跑一次 pytest 即可。
+_unreachable = []
+
+
+def _database_confirmed(url, confirm):
+    """返回 (解析后的 url, 是否已确认)：库名必须以 _test 结尾且与显式确认一致，防止误写生产库。"""
+    from sqlalchemy.engine import make_url
+    parsed = make_url(url)
+    return parsed, bool(parsed.database) and parsed.database.endswith('_test') and confirm == parsed.database
+
+
+def _probe_instance(repository, schema):
+    """连一次实例并建独立 schema：连得上返回 None，连不上返回异常类型名。
+
+    把环境缺失与代码坏了分开：服务没起（Docker 关闭、端口没监听）只该让用例
+    skip，写成 error 会让没有容器的同事以为系统坏了。成功分支由真实容器用例覆盖。
+    """
+    from sqlalchemy import text
+    from sqlalchemy.exc import SQLAlchemyError
+    try:
+        with repository.engine.begin() as conn:
+            assert conn.execute(text('SELECT postgis_version()')).scalar_one()
+            conn.exec_driver_sql('CREATE SCHEMA "' + schema + '"')
+    except SQLAlchemyError as exc:
+        return type(exc).__name__
+    finally:
+        repository.engine.dispose()
+    return None
+
 
 @pytest.fixture
 def repo(monkeypatch):
     url = os.environ.get('POSTGIS_TEST_URL')
     if not url:
         pytest.skip('未提供PostGIS测试实例；跳过不是集成通过')
-    from sqlalchemy.engine import make_url
-    from sqlalchemy import text
     from storage.repository import PostgresRepository
-    parsed = make_url(url)
-    if not parsed.database or not parsed.database.endswith('_test') or os.environ.get('POSTGIS_TEST_CONFIRM') != parsed.database:
+    parsed, confirmed = _database_confirmed(url, os.environ.get('POSTGIS_TEST_CONFIRM'))
+    if not confirmed:
         pytest.fail('必须确认独立的*_test数据库名称')
-    admin = PostgresRepository(url)
     schema = 'test_' + uuid4().hex
-    try:
-        with admin.engine.begin() as conn:
-            assert conn.execute(text('SELECT postgis_version()')).scalar_one()
-            conn.exec_driver_sql('CREATE SCHEMA "' + schema + '"')
-    finally:
-        admin.engine.dispose()
+    if _unreachable:
+        pytest.skip(_unreachable[0])
+    unreachable = _probe_instance(PostgresRepository(url), schema)
+    if unreachable:
+        _unreachable.append('PostGIS测试实例连不上（%s）：POSTGIS_TEST_URL 已设置但服务未就绪，跳过不是集成通过' % unreachable)
+        pytest.skip(_unreachable[0])
     scoped_url = parsed.update_query_dict({'options': '-csearch_path=' + schema + ',public'}).render_as_string(hide_password=False)
     monkeypatch.setenv('MIGRATION_DATABASE_URL', scoped_url)
     from alembic import command
@@ -40,6 +67,31 @@ def repo(monkeypatch):
         yield instance
     finally:
         instance.engine.dispose()
+
+
+def test_unreachable_instance_becomes_skip_rather_than_error():
+    """连不上必须被翻译成一个可 skip 的依据，而不是把异常抛出去变成 error。"""
+    from sqlalchemy.exc import OperationalError
+
+    class UnreachableEngine:
+        def begin(self):
+            raise OperationalError('SELECT postgis_version()', {}, RuntimeError('connection timeout expired'))
+
+        def dispose(self):
+            pass
+
+    class UnreachableRepo:
+        engine = UnreachableEngine()
+
+    assert _probe_instance(UnreachableRepo(), 'test_synthetic') == 'OperationalError'
+
+
+def test_database_confirmation_still_rejects_unsuffixed_or_mismatched():
+    """放宽到 skip 不能顺手把配置校验也放宽：库名不带 _test 或确认不一致都得拦住。"""
+    suffix = 'postgresql+psycopg://u:p@127.0.0.1:55432/mmr_geo_test'
+    assert _database_confirmed('postgresql+psycopg://u:p@127.0.0.1:55432/mmr_geo', None)[1] is False
+    assert _database_confirmed(suffix, 'mmr_geo')[1] is False
+    assert _database_confirmed(suffix, 'mmr_geo_test')[1] is True
 
 
 def test_postgis_geometry_transactions_and_article_provenance(repo):

@@ -90,7 +90,7 @@ python scripts/database_ops.py restore --root "受保护产物目录" --name bac
 ### 备份与真实集成验收
 - 经确认的安全位置每日运行 backup，目标保留14份；当前工具不注册系统调度、不自动轮换删除。Windows 任务计划或 Linux timer 的安装、运行账号、备份位置和过期清理分别确认。在恢复验证成功前不清理旧备份。
 - 自动实库入口：设置专用 `POSTGIS_TEST_URL` 与完全匹配的 `POSTGIS_TEST_CONFIRM`，库名必须以 `_test` 结尾；执行 `python -m pytest tests/test_postgis_integration.py -m postgis -q`。
-- 测试每次新建 `test_<UUID>` schema，并保留作诊断，不自动清理；要求预装 PostGIS、账号具有创建 schema 权限。测试 URL 未提供时明确跳过。SQLite 不可替代空间、事务、并发领取验收。
+- 测试每次新建 `test_<UUID>` schema，并保留作诊断，不自动清理；要求预装 PostGIS、账号具有创建 schema 权限。测试 URL 未提供、或已提供但实例连不上（容器未启动）时均明确跳过，不计入失败也不视为通过；跳过原因会写进 `-rs` 输出。SQLite 不可替代空间、事务、并发领取验收。
 - 备份恢复、角色权限、worker 失去租约后的业务写入防护、10并发压测均仍须实测，不作已完成声明。
 
 ---
