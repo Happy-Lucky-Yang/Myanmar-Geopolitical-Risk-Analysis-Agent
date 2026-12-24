@@ -43,4 +43,4 @@ python skills/action-diet/scripts/count_actions.py --live http://127.0.0.1:5000/
 
 - `python3 <create-plugin>/scripts/validate_qoder_plugin.py plugins/ui-action-diet` → 通过
 - `count_actions.py` 对缅甸项目 `templates/` 实跑成功；`--live` 模式对 6 个真实页面实测首屏操作数均 ≤ 7±2。
-- 实战记录：缅甸项目文献中心首屏可见操作 11 → 5（docs/action_audit_baseline.md）。
+- 实战记录：缅甸项目文献中心首屏可见操作 11 → 5（审计快照已于 2026-12-24 归入仓库外私密归档区，不再随仓库分发）。

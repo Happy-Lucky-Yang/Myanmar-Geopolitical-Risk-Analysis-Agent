@@ -48,6 +48,16 @@ def _tracked_files():
     return [n for n in names if Path(n).suffix.lower() in _TEXT_SUFFIXES]
 
 
+def _read_text(path):
+    """按内容选编码读。直接用 utf-8 读 UTF-16 文件会得到满屏 NUL 夹字的乱码，
+    盘符与用户名被拆散，正则和关键词双双失配——曾经就是这样让一份
+    PowerShell 重定向出来的终端快照从本守卫眼下溜走的（守卫假绿）。
+    """
+    raw = path.read_bytes()
+    utf16 = raw[:2] in (b'\xff\xfe', b'\xfe\xff') or (len(raw) > 16 and raw.count(b'\x00') * 4 > len(raw))
+    return raw.decode('utf-16' if utf16 else 'utf-8', errors='ignore')
+
+
 def test_tracked_files_do_not_leak_local_paths():
     files = _tracked_files()
     if files is None:
@@ -61,7 +71,7 @@ def test_tracked_files_do_not_leak_local_paths():
         # 本项目自己的说明文档允许出现“私密目录”这种泛指词，
         # 真正要拦的是带用户名的绝对路径，所以只匹配盘符 + Users 形态。
         try:
-            text = path.read_text(encoding='utf-8', errors='ignore')
+            text = _read_text(path)
         except OSError:
             continue
         if re.search(r'[A-Za-z]:[\\/]+[Uu]sers[\\/]+\w+', text):
@@ -69,6 +79,16 @@ def test_tracked_files_do_not_leak_local_paths():
         elif any(h in text for h in hints):
             offenders.append(name)
     assert not offenders, '被跟踪文件含本机绝对路径/私密目录名：%s' % offenders[:5]
+
+
+def test_utf16_payload_is_not_invisible_to_the_guard(tmp_path):
+    """守住的必须是解码后的内容：构造一份 UTF-16 文本，确认路径仍能被识别。"""
+    sep = chr(92)
+    payload = ('D:' + sep + 'Users' + sep + 'someone' + sep + 'x.txt' + chr(10)).encode('utf-16')
+    hit = tmp_path / 'dump.txt'
+    hit.write_bytes(payload)
+    assert _read_text(hit).count(chr(0)) == 0, 'UTF-16 应被解成无 NUL 文本'
+    assert re.search(r'[A-Za-z]:[\\/]+[Uu]sers[\\/]+\w+', _read_text(hit))
 
 
 def test_guard_itself_has_no_literal_private_path():
